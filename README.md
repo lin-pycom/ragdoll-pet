@@ -49,6 +49,8 @@
   <td width="45%"><img src="docs/img/light.jpg" alt="浅色模式的面板"></td>
 </tr></table>
 
+<p align="center"><img src="docs/img/card.jpg" alt="点一下面板里的小图标，旁边弹出这个服务自己的小监控：CPU、内存、曲线、每个容器的状态，还有打开网页的按钮" width="640"></p>
+
 - **任务自动出现**：Docker 容器、你自己写的 systemd 服务和定时任务，一出现就显示，不用登记。每 3 秒更新。
 - **没事不吵**：正常的收成一排小图标；正在跑的、出问题的才展开讲。
 - **点一下小图标**：弹出它自己的小监控，有简介、CPU、内存、每个容器的状态，还能一键打开它的网页或后台。双击图标直接打开网页。
@@ -125,11 +127,18 @@ git clone https://github.com/lin-pycom/ragdoll-pet.git && cd ragdoll-pet && ./bu
 
 ## English
 
-A real-time 3D ragdoll cat that lives on your MacBook desktop and keeps an eye on a Linux server over SSH. Drag it, throw it, pet it. Click it for a translucent panel with CPU, memory, disk, network, containers and running jobs. When something stops, it runs to your cursor and tells you.
+A real-time 3D ragdoll cat that lives on your MacBook desktop and keeps an eye on a Linux server over SSH. Drag it, throw it, pet it. Click it for a translucent panel with CPU, memory, disk, network, containers and running jobs. Click any service icon for its own mini monitor, with links to its web pages. When something stops, it runs to your cursor and tells you.
 
 Read-only: it uses your existing SSH login and only runs read commands, with nothing resident on the server. Requires an Apple silicon Mac with macOS 14 or later. The interface is in Chinese for now. [Try the cat in your browser](https://lin-pycom.github.io/ragdoll-pet/).
 
 **The cat model is free to use** under CC BY 4.0: a GLB with fur, a 31-bone skeleton, a blink morph and 10 animation clips. Download [full fur](../../releases/latest/download/ragdoll-cat-full.zip) (499k hairs) or [standard](../../releases/latest/download/ragdoll-cat.glb) (170k), or read [the notes](model/README.md). Please credit "Ragdoll cat model by lin-pycom, https://github.com/lin-pycom/ragdoll-pet, CC BY 4.0".
+
+## 更新记录
+
+- **1.1.0（2026-12-23）**：小图标能点了，弹出小监控，一键打开网页；定时任务能看到下次几点跑；新项目用 `task-report app` 登记；公开满毛版模型。
+- **1.0.0（2026-12-23）**：第一版。
+
+从 1.0.0 升级：退出旧的，把新的拖进“应用程序”替换，设置都还在。服务器上用了 `task-report` 的，要换成新的 [`task-report`](server/task-report) 才有 `app` 命令。
 
 ## 许可
 

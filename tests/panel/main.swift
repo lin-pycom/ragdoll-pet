@@ -19,7 +19,7 @@ import SwiftUI
     func applicationDidFinishLaunching(_ n: Notification) {
         UserDefaults.standard.set("fake", forKey: "demo"); spots(); stage = Stage(Bundle.main.resourceURL!.appending(path: "cat")); panel = PanelController(server: server, stage: stage); panel.pinned = true; panel.cursor = { NSPoint(x: 100, y: 100) }; panel.onSettings = { [weak self] in self?.saves += 1 }
         let sc = NSScreen.main!.visibleFrame
-        back = NSWindow(contentRect: .init(x: sc.midX - 360, y: sc.minY + 20, width: 720, height: min(720, sc.height - 40)), styleMask: .borderless, backing: .buffered, defer: false)
+        back = NSWindow(contentRect: .init(x: sc.midX - 360, y: sc.minY, width: 720, height: min(720, sc.height - 40)), styleMask: .borderless, backing: .buffered, defer: false)
         back.isReleasedWhenClosed = false; back.contentView = NSHostingView(rootView: Backdrop())
         timer = Timer.scheduledTimer(withTimeInterval: 1 / 60, repeats: true) { [weak self] _ in MainActor.assumeIsolated { guard let self else { return }; let t = CACurrentMediaTime(); autoreleasepool { self.stage.rig.update(dt: Float(min(t - self.last, 0.05))); self.panel.drawCat() }; self.last = t } }
         Task { await run(); print(failed == 0 ? "全部通过" : "有 \(failed) 项失败"); fflush(stdout); exit(failed == 0 ? 0 : 1) }
@@ -56,6 +56,7 @@ import SwiftUI
         check(!panel.card.frame.intersects(w.frame) && w.screen!.visibleFrame.contains(panel.card.frame), "小监控不挡面板、不出屏幕")
         await click(72, y, w); check(p.open == "数据库", "点另一个就换过去"); await wait(0.4); shot("\(m)-card-nolink")
         await click(72, y, w); check(p.open == nil && !panel.card.isVisible, "再点一次收起")
+        var went: [String] = []; let real = p.jump; p.jump = { went.append($0.absoluteString) }; await click(33, y, w); await click(33, y, w, count: 2); check(went == ["https://example.com"], "双击直接打开网页"); p.jump = real; await click(33, y, w); check(p.open == nil, "双击后再点一下能收起")
         server.stats = .sample("fake-sweat"); await wait(0.4); p.pick("相册", .init(x: 20, y: 330, width: 300, height: 50)); await wait(0.5); shot("\(m)-card-bad"); w.cancelOperation(nil); check(p.open == nil && panel.isVisible, "按 Esc 先收小监控")
         var s = many(12); s.jobs[0].more = Detail(about: "把手机里的照片按时间和地点分好", links: [Link(name: "相册", url: "https://example.com"), Link(name: "坏的", url: "file:///etc/hosts")], at: .now.addingTimeInterval(-130)); s.jobs.append(Job(name: "说明网页", up: 0, total: 0, sick: 0, paused: false, more: Detail(about: "只有一个网址", links: [Link(name: nil, url: "https://example.com")])))
         server.stats = s; await wait(0.4); p.pick("整理照片", .init(x: 20, y: 330, width: 300, height: 50)); await wait(0.5); shot("\(m)-card-task"); p.pick("说明网页", .init(x: 20, y: 400, width: 30, height: 30)); await wait(0.4); shot("\(m)-card-web")
