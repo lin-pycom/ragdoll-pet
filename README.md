@@ -1,0 +1,114 @@
+<p align="center"><img src="docs/img/hero.jpg" alt="布偶猫坐在 MacBook 桌面上，旁边是半透明的服务器面板" width="100%"></p>
+
+<h1 align="center">布偶猫桌宠</h1>
+
+<p align="center">
+  <b>住在 MacBook 桌面上的 3D 布偶猫，替你看着服务器。</b><br>
+  把 CPU、内存、容器和任务变成看得见的样子；出了事，它会跑过来扒拉你的鼠标。
+</p>
+
+<p align="center">
+  <a href="https://lin-pycom.github.io/ragdoll-pet/"><b>在网页上先摸摸它</b></a> &nbsp;&nbsp; <a href="../../releases/latest"><b>下载</b></a> &nbsp;&nbsp; <a href="#第一次使用">第一次使用</a> &nbsp;&nbsp; <a href="#加功能">加功能</a> &nbsp;&nbsp; <a href="#english">English</a>
+</p>
+
+## 它平时干什么
+
+<table>
+  <tr>
+    <td width="25%"><img src="docs/img/walk-anim.webp" alt="猫在走路"></td>
+    <td width="25%"><img src="docs/img/groom-anim.webp" alt="猫在舔爪"></td>
+    <td width="25%"><img src="docs/img/lifted-anim.webp" alt="猫被拎起来"></td>
+    <td width="25%"><img src="docs/img/sleep-anim.webp" alt="猫在睡觉"></td>
+  </tr>
+  <tr>
+    <td><b>散步</b><br>在屏幕底边走两步</td>
+    <td><b>舔爪、伸懒腰</b><br>大多数时候坐着、趴着</td>
+    <td><b>随便拎</b><br>能拖、能甩，会反弹</td>
+    <td><b>睡觉</b><br>嫌它走动，就让它一直睡</td>
+  </tr>
+</table>
+
+- 鼠标在它身上来回蹭，它会眯起眼睛冒爱心；左右滑动可以转着看。
+- 双指捏合，或按住 Option 滚动，随意调大小。
+- 不挡你点别的窗口。右键可以把它收起来，只留菜单栏图标。
+
+## 服务器怎么样，看一眼就知道
+
+<table><tr>
+  <td width="55%"><img src="docs/img/alert.jpg" alt="猫抬起爪子，气泡写着：相册停了，已经 2 分钟"></td>
+  <td width="45%"><img src="docs/img/light.jpg" alt="浅色模式的面板"></td>
+</tr></table>
+
+- **任务自动出现**：Docker 容器、你自己写的 systemd 服务和定时任务，一出现就显示，不用登记。每 3 秒更新。
+- **没事不吵**：正常的收成一排小图标；正在跑的、出问题的才展开讲。
+- **真出事才提醒**：问题持续 15 秒以上，猫才跑到鼠标旁边，说清楚谁停了、停了多久。
+- **脚本也能让它开口**：报进度、报完成、说一句话，见 [任务看板](server/TASK-BOARD.md)。
+
+```sh
+task-report photos running --name 整理照片 --progress 42
+task-report photos done --say "照片都整理好啦"
+```
+
+## 顺手收拾菜单栏
+
+小猫的脸和 CPU 百分比就在菜单栏上。旁边有个箭头，点一下，其他图标收起来，刘海再也挡不住要看的东西。想让哪个一直露着，按住 Command 把它拖到竖线右边。不用另装软件，也不要额外授权。
+
+## 它只看，不动手
+
+- 用你自己的 SSH 登录，**只运行读取命令**，全在 [`Server.swift`](Sources/Server.swift) 里，可以自己查。服务器上不用装常驻程序。
+- 数据只在你的 Mac 和你的服务器之间走。没有账号，没有统计，不联网检查更新。
+- 实测（MacBook Air）：内存约 400 到 600 MB；睡觉时约占一个 CPU 核的 5%，走动时更高。它是实时画的，近 50 万根毛，比普通小工具费电一些。
+
+## 第一次使用
+
+需要 Apple 芯片的 Mac，macOS 14 或更新。
+
+1. 到 [Releases](../../releases/latest) 下载 zip，解压后把“布偶猫”拖进“应用程序”。
+2. 打开它。应用没有经过苹果公证，第一次会被拦下：到“系统设置 → 隐私与安全性”，往下找到它，点“仍要打开”。
+3. 点猫 → 设置，填服务器在 `~/.ssh/config` 里的名字。要能免密码登录，先在终端试一下 `ssh my-server`。
+
+没有服务器也能养，只是面板没有数据。想先看看样子：
+
+```sh
+open /Applications/布偶猫.app --args -demo fake
+```
+
+**起中文名、换图标**（可选）：照着 [`config.example.json`](docs/config.example.json) 写 `~/.config/ragdoll-pet/config.json`。
+
+| 字段 | 作用 |
+|---|---|
+| `names` | 容器名或服务名以 `prefix` 开头的合并成一行，显示成 `name` |
+| `paused` | 这些停着是正常的，不提醒 |
+| `icons` | 显示名对应的图标（SF Symbols 名字），不写会自动配 |
+
+## 加功能
+
+不写代码，任何脚本和快捷指令都能指挥它：
+
+```sh
+open "ragdoll://come"                          # 走到鼠标旁边
+open "ragdoll://do?action=stretch"             # 伸懒腰
+```
+
+写代码的话，新功能是一个独立的小文件，不用改猫本身，右键菜单里会自动多出开关：
+
+- [怎么加功能](docs/加功能.md)：口令大全和完整例子
+- [想改什么，看哪里](docs/改哪里.md)：文件对照表、数据怎么流动、怎么测试
+
+## 自己编译
+
+装好 Xcode 命令行工具，没有第三方依赖。第一次会从安装包里取猫的数据，约 80 MB：
+
+```sh
+git clone https://github.com/lin-pycom/ragdoll-pet.git && cd ragdoll-pet && ./build.sh
+```
+
+## English
+
+A real-time 3D ragdoll cat that lives on your MacBook desktop and keeps an eye on a Linux server over SSH. Drag it, throw it, pet it. Click it for a translucent panel with CPU, memory, disk, network, containers and running jobs. When something stops, it runs to your cursor and tells you.
+
+Read-only: it uses your existing SSH login and only runs read commands, with nothing resident on the server. Requires an Apple silicon Mac with macOS 14 or later. The interface is in Chinese for now. [Try the cat in your browser](https://lin-pycom.github.io/ragdoll-pet/).
+
+## 许可
+
+代码用 [MIT](LICENSE)。猫的 3D 模型数据由 AI 生成后再加工，只随应用提供，不在 MIT 范围内；这个和其他来源见 [CREDITS.md](CREDITS.md)。

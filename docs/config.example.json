@@ -1,0 +1,9 @@
+{
+  "names": [
+    { "prefix": "nginx", "name": "网站" },
+    { "prefix": "postgres", "name": "数据库" },
+    { "prefix": "my-backup", "name": "备份" }
+  ],
+  "paused": ["备份"],
+  "icons": { "网站": "globe", "备份": "externaldrive.fill" }
+}

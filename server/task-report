@@ -1,0 +1,23 @@
+#!/bin/bash
+# task-report：告诉桌面上的猫，一个任务怎么样了。只写一个小文件，不联网、不常驻
+#   task-report 编号 running|done|fail|warn|paused [选项]      task-report hide 编号（撤掉，移到 old/）      task-report list
+#   --name 显示名   --icon 图标（SF Symbols 名，可不写）   --msg 一句话   --progress 0-100   --ttl 秒（running 超过这么久没更新，算没动静）   --say 让猫说的话
+#   task-report run 编号 [--name 显示名] -- 命令...            自动报开始、完成、失败，退出码不变
+# 不要写密码、令牌、个人信息。格式说明见 TASK-BOARD.md
+set -u; D="${TASK_BOARD:-$HOME/.task-board}"; die() { echo "task-report: $1" >&2; exit 2; }
+mkdir -p "$D/old"; ok() { [[ $1 =~ ^[A-Za-z0-9][A-Za-z0-9_.-]{0,60}$ ]] || die "编号只能用字母、数字、点、横线"; }
+case "${1:-}" in
+  list) for f in "$D"/*.json; do [ -e "$f" ] && jq -r '[.id,.state,(.name//""),(.msg//""),(.at|localtime|strftime("%m-%d %H:%M"))]|@tsv' "$f"; done; exit 0 ;;
+  hide) ok "${2:-}"; [ -f "$D/$2.json" ] && mv -f "$D/$2.json" "$D/old/"; exit 0 ;;
+  run) shift; id=${1:-}; ok "$id"; shift; name=(); [ "${1:-}" = --name ] && { name=(--name "$2"); shift 2; }; [ "${1:-}" = -- ] || die "命令前面要有 --"; shift
+    "$0" "$id" running "${name[@]}"; "$@"; c=$?; if [ $c = 0 ]; then "$0" "$id" done "${name[@]}"; else "$0" "$id" fail "${name[@]}" --msg "退出码 $c"; fi; exit $c ;;
+  ""|-h|--help) sed -n '2,6p' "$0" | cut -c3-; exit 0 ;;
+esac
+id=$1; ok "$id"; st=${2:-}; shift 2 2>/dev/null || die "少了状态"; case $st in running|done|fail|warn|paused) ;; *) die "状态只能是 running done fail warn paused" ;; esac
+name= icon= msg= prog=null ttl=null say=
+while [ $# -gt 0 ]; do [ $# -ge 2 ] || die "$1 后面少了内容"; case $1 in --name) name=$2 ;; --icon) icon=$2 ;; --msg) msg=$2 ;; --say) say=$2 ;; --progress) prog=$2 ;; --ttl) ttl=$2 ;; *) die "不认识 $1" ;; esac; shift 2; done
+[[ $prog =~ ^(null|[0-9]+(\.[0-9]+)?)$ && $ttl =~ ^(null|[0-9]+)$ ]] || die "进度和 ttl 要是数字"
+[ -z "$name" ] && [ -f "$D/$id.json" ] && name=$(jq -r '.name//""' "$D/$id.json" 2>/dev/null)      # 名字报过一次就记住
+t=$(mktemp "$D/.new.XXXXXX") || exit 1
+jq -nc --arg id "$id" --arg s "$st" --arg n "$name" --arg i "$icon" --arg m "$msg" --arg y "$say" --argjson p "$prog" --argjson l "$ttl" \
+  '{id:$id,state:$s,at:now,name:$n,icon:$i,msg:$m,say:$y,progress:$p,ttl:$l}|with_entries(select(.value!=null and .value!=""))' > "$t" && mv -f "$t" "$D/$id.json"

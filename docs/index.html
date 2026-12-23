@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>布偶猫桌宠：住在 MacBook 上，替你看着服务器</title>
+<meta name="description" content="一只 3D 布偶猫，住在 MacBook 桌面上，把服务器的状态和任务变成看得见的样子。开源、免费，服务器上不用装常驻程序。">
+<meta property="og:title" content="布偶猫桌宠"><meta property="og:description" content="住在 MacBook 桌面上的 3D 布偶猫，替你看着服务器。"><meta property="og:image" content="https://lin-pycom.github.io/ragdoll-pet/img/hero.jpg"><meta property="og:type" content="website">
+<link rel="icon" href="img/face.png">
+<style>
+:root{--ink:#1c2b3b;--soft:#51657a;--paper:#f3f6fa;--deep:#3f678b;--night:#22384f;--sky:#a9c6e2;--blush:#f1ddd0;--line:#b9cadb;--wrap:min(1120px,calc(100vw - 48px))}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth;scroll-padding-top:56px}
+body{font:17px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}img{max-width:100%;height:auto;display:block}h1,h2,h3{line-height:1.25;letter-spacing:-.01em;text-wrap:balance}p,dd,span{text-wrap:pretty;word-break:auto-phrase}
+code,pre{font-family:ui-monospace,"SF Mono",Menlo,monospace}:focus-visible{outline:3px solid #ffd39a;outline-offset:3px;border-radius:6px}
+/* 菜单栏 */
+.bar{position:fixed;inset:0 0 auto;z-index:20;height:38px;display:flex;align-items:center;gap:22px;padding:0 18px;font-size:14px;color:#fff;background:rgba(50,82,117,.86);backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5)}
+.bar a{text-decoration:none;padding:6px 0}.bar a:hover{text-decoration:underline;text-underline-offset:4px}.bar b{font-weight:650}.bar .sp{flex:1}.bar .st{display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}.bar .st img{width:22px;height:22px}
+/* 桌面 */
+.desk{position:relative;height:max(720px,100svh);background:radial-gradient(70% 80% at 12% 38%,rgba(38,74,114,.62),transparent),#7ea2c8 url(img/wall.jpg) center bottom/cover;overflow:hidden;color:#fff;user-select:none;-webkit-user-select:none}
+.hello{position:absolute;left:max(24px,calc(50vw - 560px));top:clamp(92px,15vh,170px);width:min(560px,calc(100vw - 48px));text-shadow:0 1px 18px rgba(32,62,96,.35)}
+h1{font-size:clamp(38px,5.2vw,62px);font-weight:700}.hello p{margin:20px 0 28px;font-size:19px;max-width:29em}
+.go{display:flex;gap:12px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:14px;font-weight:600;text-decoration:none;text-shadow:none;background:#fff;color:var(--night);transition:transform .15s}.btn:hover{transform:translateY(-2px)}.btn.two{background:rgba(255,255,255,.18);color:#fff;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.hello .need{margin:16px 0 0;font-size:15px;max-width:none}
+#cat{position:absolute;left:0;top:0;width:400px;height:400px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;will-change:transform;background:none;border:0;padding:0;pointer-events:none}
+#cat i{position:absolute;inset:0;background-repeat:no-repeat;transform-origin:50% 38%}#cat s{position:absolute;left:24%;top:27%;width:42%;height:54%;pointer-events:auto;border-radius:40%}#cat.hold,#cat.hold s{cursor:grabbing}
+#shade{position:absolute;width:250px;height:44px;border-radius:50%;background:radial-gradient(closest-side,rgba(12,28,46,.42),transparent);pointer-events:none}
+#say{position:absolute;padding:8px 16px;border-radius:15px;font-size:15px;font-weight:600;color:var(--ink);background:rgba(244,247,251,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 4px 18px rgba(20,44,70,.22);transition:opacity .25s;white-space:nowrap;pointer-events:none}#say:after{content:"";position:absolute;left:50%;top:100%;margin-left:-7px;border:7px solid transparent;border-top-color:rgba(244,247,251,.88);border-bottom:0}
+#panel{position:absolute;width:322px;border-radius:21px;box-shadow:0 18px 50px rgba(16,38,62,.38);transition:opacity .22s,transform .22s;transform-origin:0 100%}#panel.off{opacity:0;transform:scale(.94) translateY(10px);pointer-events:none}
+.heart{position:absolute;width:20px;height:18px;fill:#f0899b;pointer-events:none;animation:up 1.3s ease-out forwards}@keyframes up{0%{opacity:0;transform:translateY(8px) scale(.6)}25%{opacity:1}100%{opacity:0;transform:translateY(-62px) scale(1)}}
+/* 内容 */
+section{padding:112px 0}.in{width:var(--wrap);margin:auto}h2{font-size:clamp(29px,3.6vw,42px);font-weight:700}.lead{margin-top:16px;color:var(--soft);font-size:18px;max-width:34em}
+.row{position:relative;display:grid;grid-template-columns:repeat(4,1fr);margin-top:36px;border-bottom:2px solid var(--line)}.row figure{display:flex;flex-direction:column;align-items:center}.sp4{width:300px;height:300px;margin:-30px -30px -66px;background-size:auto 100%;background-repeat:no-repeat}
+.caps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;text-align:center;padding-top:18px}.caps b{display:block;font-size:18px}.caps span{color:var(--soft);font-size:15.5px;display:block;line-height:1.6}
+.two-col{display:grid;grid-template-columns:1.05fr 1fr;gap:72px;align-items:center}.shot{border-radius:26px;overflow:hidden}
+dl{margin-top:30px;display:grid;gap:22px}dt{font-weight:650;font-size:18px}dd{margin:3px 0 0;color:var(--soft)}
+.dark{background:var(--night);color:#eef4fa}.dark .lead,.dark dd{color:#b9cadb}
+pre{margin-top:30px;padding:26px 28px;border-radius:20px;background:#182a3d;color:#dce8f4;font-size:14.5px;line-height:1.95;overflow-x:auto}pre em{font-style:normal;color:#8fa9c2}pre u{text-decoration:none;color:#ffd9b0}.lite pre{background:#fff;color:var(--ink);border:1px solid var(--line)}.lite pre em{color:#6b8096}.lite pre u{color:#a34f22}
+.mbar{margin-top:36px;display:flex;justify-content:flex-end;align-items:center;gap:20px;height:58px;padding:0 24px;border-radius:18px;color:#fff;background:linear-gradient(90deg,#6f97c3,#587fa3);overflow:hidden;font-size:16px;font-variant-numeric:tabular-nums}.mbar svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}.more{display:flex;gap:20px;align-items:center;transition:max-width .4s,opacity .3s;max-width:340px;overflow:hidden}.more:after{content:"";width:1.5px;height:20px;background:rgba(255,255,255,.55)}.fold .more{max-width:0;opacity:0;margin-right:-20px}.mbar button{all:unset;cursor:pointer;width:44px;height:44px;margin:0 -12px;display:grid;place-items:center;border-radius:10px}.mbar button:hover{background:rgba(255,255,255,.16)}.mbar button:focus-visible{outline:3px solid #ffd39a}.mbar button svg{transition:transform .3s}.fold button svg{transform:rotate(180deg)}.mbar .me{display:flex;align-items:center;gap:7px;font-weight:600}.mbar .me img{width:27px}
+ol{margin:34px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:40px;counter-reset:n}ol li{counter-increment:n;padding-top:18px;border-top:2px solid var(--deep)}ol li:before{content:counter(n);font-size:34px;font-weight:700;color:var(--deep);line-height:1.2;display:block}ol b{font-size:18px}ol span{display:block;color:var(--soft)}
+.safe{margin-top:64px;padding:36px 40px;border-radius:26px;background:var(--blush)}.safe h3{font-size:23px}.safe p{margin-top:10px;max-width:46em}
+footer{background:var(--night);color:#b9cadb;padding:44px 0 54px;font-size:15px}footer a{color:#fff}
+@media(max-width:900px){.bar nav,.bar a.l{display:none}.two-col{grid-template-columns:1fr;gap:40px}.caps{grid-template-columns:repeat(2,minmax(0,1fr))}.row{display:none}.caps{gap:34px 16px}.caps div:before{content:"";display:block;width:170px;height:134px;margin:0 auto 10px;background:var(--i) -0px -26px/auto 170px no-repeat}ol{grid-template-columns:1fr;gap:26px}section{padding:76px 0}pre{font-size:13px;padding:22px 20px}.desk{height:max(840px,100svh)}#cat{width:300px;height:300px}#shade{width:180px}#panel{width:236px}.mbar .hide{display:none}.safe{padding:28px 24px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.more,#panel{transition:none}}
+</style>
+</head>
+<body>
+<header class="bar"><b>布偶猫</b><a class="l" href="#life">它的日常</a><a class="l" href="#tasks">看服务器</a><a class="l" href="#more">加功能</a><a class="l" href="#install">安装</a><span class="sp"></span><a href="https://github.com/lin-pycom/ragdoll-pet">GitHub</a><span class="st" title="演示数字"><img src="img/face.png" alt=""><span id="cpu">36%</span></span><span id="clock"></span></header>
+
+<div class="desk" id="desk">
+  <div class="hello">
+    <h1>让一只猫<br>替你看着服务器</h1>
+    <p>它住在 MacBook 桌面上，把服务器的状态变成看得见的样子。<br>出了事，它会跑过来扒拉你的鼠标。</p>
+    <div class="go"><a class="btn" href="https://github.com/lin-pycom/ragdoll-pet/releases/latest">下载 Mac 版</a><a class="btn two" href="https://github.com/lin-pycom/ragdoll-pet">看源码</a></div>
+    <p class="need">免费开源。需要 Apple 芯片的 Mac，macOS 14 或更新。</p>
+  </div>
+  <img id="panel" class="off" src="img/panel.webp" width="680" height="1181" alt="点猫打开的半透明面板：CPU 36%，内存、硬盘、正在跑的任务和进度（演示数据）">
+  <div id="shade"></div>
+  <div id="cat" role="button" tabindex="0" aria-label="布偶猫。点它打开面板，按住可以拎起来"><i></i><s></s></div>
+  <div id="say">拎我起来试试</div>
+</div>
+
+<section id="life" style="background:#dce7f2"><div class="in">
+  <h2>它有自己的日子要过</h2>
+  <p class="lead">大多数时候安静地坐着、趴着，偶尔起来走两步。你离开久了，它就睡着等你；你回来，它伸个懒腰。</p>
+  <div class="row" aria-hidden="true"><figure><div class="sp4" data-a="groom"></div></figure><figure><div class="sp4" data-a="lifted" style="transform:translateY(-34px)"></div></figure><figure><div class="sp4" data-a="stretch"></div></figure><figure><div class="sp4" data-a="sleep"></div></figure></div>
+  <div class="caps">
+    <div style="--i:url(img/groom.webp)"><b>舔爪</b><span>没事就收拾自己</span></div>
+    <div style="--i:url(img/lifted.webp)"><b>拎起来</b><span>能拖、能甩，撞到屏幕边会弹回来</span></div>
+    <div style="--i:url(img/stretch.webp)"><b>伸懒腰</b><span>你回到电脑前的时候</span></div>
+    <div style="--i:url(img/sleep.webp)"><b>一直睡</b><span>嫌它走动就点“让它睡觉”</span></div>
+  </div>
+</div></section>
+
+<section class="dark" id="tasks"><div class="in two-col">
+  <div class="shot"><img src="img/alert.jpg" width="1100" height="955" loading="lazy" alt="猫抬起爪子扒拉，头顶的气泡写着：相册停了，已经 2 分钟（演示数据）"></div>
+  <div><h2>出了事，它来找你</h2>
+    <dl>
+      <div><dt>新任务自己冒出来</dt><dd>Docker 容器和 systemd 服务一出现就会显示，不用登记。每 3 秒更新一次。</dd></div>
+      <div><dt>没事不吵你</dt><dd>正常的任务收成一排小图标。正在跑的、出问题的才展开讲清楚。</dd></div>
+      <div><dt>真出事才提醒</dt><dd>问题持续 15 秒以上，猫才跑到鼠标旁边，说清楚是谁停了、停了多久。重启一下不会误报。</dd></div>
+    </dl>
+  </div>
+</div></section>
+
+<section class="lite"><div class="in two-col">
+  <div><h2>脚本也能让它开口</h2><p class="lead">把一条小命令放到服务器上，任何脚本都能报进度、报完成，或者让猫说一句话。它只写一个小文件，不常驻。</p></div>
+  <pre><em># 报进度，面板上会出现进度条</em>
+<u>task-report</u> photos running --progress 42
+
+<em># 做完了，猫会说出来</em>
+<u>task-report</u> photos done --say "照片都整理好啦"
+
+<em># 包住一条命令，自动报开始和结果</em>
+<u>task-report</u> run backup --name 备份 -- ./backup.sh</pre>
+</div></section>
+
+<section style="padding-top:0"><div class="in">
+  <h2>顺手把菜单栏也收拾了</h2><p class="lead">图标太多会被刘海挡住。小猫旁边有个箭头，点一下，不重要的图标就收起来。不用另装软件，也不要额外授权。</p>
+  <div class="mbar fold" id="mbar"><div class="more"><svg viewBox="0 0 24 24"><path d="M4 6h16v10H9l-5 4z"/></svg><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.500" cy="16" r="2.500"/></svg><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1 0-8 5.500 5.500 0 0 1 10.500 1A3.500 3.500 0 0 1 17 18z"/></svg><svg viewBox="0 0 24 24"><path d="M12 3v11m-4-4 4 4 4-4M5 20h14"/></svg><svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 2h-15zM10 21h4"/></svg></div>
+    <button id="arrow" aria-label="展开或收起菜单栏图标" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button><span class="me"><img src="img/face.png" alt="">36%</span><svg class="hide" viewBox="0 0 24 24"><path d="M3 9.500a13 13 0 0 1 18 0M6.500 13a8 8 0 0 1 11 0M10 16.500a3 3 0 0 1 4 0"/></svg><svg class="hide" viewBox="0 0 24 24"><rect x="2" y="7.500" width="17" height="9.500" rx="2.500"/><path d="M22 11v2.500M5 10.500h8v3.500H5z"/></svg><span>周三 14:07</span></div>
+</div></section>
+
+<section id="more" style="padding-top:0"><div class="in two-col lite">
+  <pre><em>// 喝水提醒：一个文件，几行代码</em>
+final class Water: Ability {
+  let id = "water", title = "喝水提醒"
+  var last = 0.0
+  func tick(_ s: Senses, _ pet: Pet) {
+    if last == 0 { last = s.now }
+    if s.now - last > <u>3600</u> {
+      last = s.now
+      <u>pet.come(); pet.say("喝口水吧")</u>
+    }
+  }
+}</pre>
+  <div><h2>教它新本事</h2>
+    <dl>
+      <div><dt>不写代码</dt><dd>快捷指令、终端都能指挥它：<code>open "ragdoll://come"</code></dd></div>
+      <div><dt>写一个小模块</dt><dd>新功能单独一个文件，右键菜单会自动多出开关，不用改猫本身。</dd></div>
+      <div><dt>说明都写好了</dt><dd><a href="https://github.com/lin-pycom/ragdoll-pet/blob/main/docs/%E5%8A%A0%E5%8A%9F%E8%83%BD.md">怎么加功能</a>，<a href="https://github.com/lin-pycom/ragdoll-pet/blob/main/docs/%E6%94%B9%E5%93%AA%E9%87%8C.md">想改什么看哪里</a></dd></div>
+    </dl>
+  </div>
+</div></section>
+
+<section id="install" style="background:#e6edf5"><div class="in">
+  <h2>三步接它回家</h2>
+  <ol>
+    <li><b>下载，拖进“应用程序”</b><span>从 <a href="https://github.com/lin-pycom/ragdoll-pet/releases/latest">GitHub 发布页</a> 下载 zip 并解压。</span></li>
+    <li><b>第一次打开要点一下允许</b><span>应用没有经过苹果公证。到“系统设置”的“隐私与安全性”里，点“仍要打开”。</span></li>
+    <li><b>告诉它看哪台服务器</b><span>点猫，进“设置”，填 <code>~/.ssh/config</code> 里的名字。没有服务器也能养，只是面板没有数据。</span></li>
+  </ol>
+  <div class="safe"><h3>它只看，不动手</h3><p>用你自己的 SSH 登录，只运行读取命令，命令全在源码里可以自己查。数据只在你的 Mac 和你的服务器之间走，没有账号，没有统计，也不联网检查更新。</p></div>
+</div></section>
+
+<footer><div class="in">代码用 MIT 许可。猫的 3D 模型由 AI 生成后再加工，只随应用使用，<a href="https://github.com/lin-pycom/ragdoll-pet/blob/main/CREDITS.md">来源和许可</a>。页面上的数字都是演示数据。</div></footer>
+
+<script>
+const $=s=>document.querySelector(s),desk=$('#desk'),cat=$('#cat'),skin=cat.querySelector('i'),grip=cat.querySelector('s'),shade=$('#shade'),say=$('#say'),panel=$('#panel');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const ACT={sit:[20,6],walk:[16,1],lifted:[16,2.4],sleep:[16,5],groom:[16,2.4],stretch:[16,4.5]};
+Object.keys(ACT).forEach(a=>{new Image().src=`img/${a}.webp`});
+let act='',t0=0,face=1,x=0,y=0,vx=0,vy=0,mode='ground',goal=null,busy=0,trail=[],down=null,tilt=0,tv=0,bounces=0,rub=0,lastP=null,heartAt=0,talk=0;
+const S=()=>cat.offsetWidth,W=()=>desk.clientWidth,floor=()=>desk.clientHeight-Math.max(46,desk.clientHeight*.065);     // x、y 是脚下的位置
+function set(a){if(a!==act){act=a;t0=performance.now();skin.style.backgroundImage=`url(img/${a}.webp)`}}
+function speak(t,s=3.5){say.textContent=t;say.style.opacity=1;talk=performance.now()+s*1000}
+const lim=()=>[S()*.3,W()-S()*.3];
+function home(){x=innerWidth>900?W()*.60:W()*.40;y=floor()}
+function open(on){panel.classList.toggle('off',!on);if(on)place()}
+function place(){const w=panel.offsetWidth,r=x+S()*.33,right=r+w<W()-12;panel.style.left=(right?r:Math.max(12,x-S()*.3-w))+'px';panel.style.bottom=Math.max(20,desk.clientHeight-y-6)+'px'}
+home();set('sit');addEventListener('resize',()=>{if(mode==='ground'){const[a,b]=lim();x=Math.min(Math.max(x,a),b);y=floor();place()}});
+function pt(e){const r=desk.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top,t:performance.now()}}
+grip.addEventListener('pointerdown',e=>{down=pt(e);trail=[down];try{grip.setPointerCapture(e.pointerId)}catch(_){}});
+grip.addEventListener('pointermove',e=>{const p=pt(e);if(down){trail.push(p);if(trail.length>40)trail.shift();if(mode!=='held'&&Math.hypot(p.x-down.x,p.y-down.y)>6){mode='held';goal=null;open(false);set('lifted');cat.classList.add('hold');say.style.opacity=0}if(mode==='held'){vx=(p.x-x)*12;x=p.x;y=p.y+S()*.42}}
+ else if(mode==='ground'){if(lastP)rub+=Math.hypot(p.x-lastP.x,p.y-lastP.y)/S();lastP=p;if(rub>1.5&&performance.now()>heartAt){heartAt=performance.now()+650;heart()}}});
+function up(e){if(!down)return;const p=pt(e);if(mode==='held'){const u=trail.filter(q=>p.t-q.t<120),a=u[0]||p,d=Math.max((p.t-a.t)/1000,.02);vx=(p.x-a.x)/d;vy=(p.y-a.y)/d;const n=Math.hypot(vx,vy);if(n<280){vx=vy=0}else if(n>2600){vx*=2600/n;vy*=2600/n}bounces=n>280?0:9;mode='air'}else if(e.type==='pointerup'){open(panel.classList.contains('off'));if(!panel.classList.contains('off'))goal=null}down=null;cat.classList.remove('hold')}
+grip.addEventListener('pointerup',up);grip.addEventListener('pointercancel',up);
+cat.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(panel.classList.contains('off'))}});
+desk.addEventListener('pointerdown',e=>{if(!cat.contains(e.target))open(false)});
+function heart(){const h=document.createElementNS('http://www.w3.org/2000/svg','svg');h.setAttribute('viewBox','0 0 20 18');h.setAttribute('class','heart');h.innerHTML='<path d="M10 17.500 2 9.500C-1.500 5.500 1 .5 5.300.5 7.500.5 9 1.700 10 3.300 11 1.700 12.500.5 14.700.5 19 .5 21.500 5.500 18 9.500z"/>';h.style.left=x-S()*.08+(Math.random()-.5)*50+'px';h.style.top=y-S()*.62+'px';desk.append(h);setTimeout(()=>h.remove(),1400)}
+function land(hard){mode='ground';y=floor();vx=vy=0;const[a,b]=lim();x=Math.min(Math.max(x,a),b);if(hard){set('stretch');busy=performance.now()+3600;speak('哎哟，再来一次？',3)}else{set('sit');busy=performance.now()+3000}}
+function think(n){if(n<busy||goal!==null||!panel.classList.contains('off'))return;const r=Math.random(),[a,b]=lim(),lo=innerWidth>900?Math.max(a,W()*.46):a;
+ if(r<.42){set('sit');busy=n+6000+Math.random()*5000}else if(r<.62){set('groom');busy=n+4800}else if(r<.72){set('sleep');busy=n+9000}else{let g=x+(Math.random()<.5?-1:1)*(120+Math.random()*220);g=Math.min(Math.max(g,lo),b);if(Math.abs(g-x)>60){goal=g;set('walk')}else busy=n+2000}}
+busy=performance.now()+7000;let prev=performance.now(),seen=true;new IntersectionObserver(e=>{seen=e[0].isIntersecting;prev=performance.now()}).observe(desk);
+function step(n){requestAnimationFrame(step);if(!seen){prev=n;return}const dt=Math.min((n-prev)/1000,.05);prev=n;const k=S()/400;
+ if(mode==='air'){vy+=1500*dt;x+=vx*dt;y+=vy*dt;const m=S()*.2;if(x<m){x=m;vx=Math.abs(vx)*.55}if(x>W()-m){x=W()-m;vx=-Math.abs(vx)*.55}if(y<S()*.55){y=S()*.55;vy=Math.abs(vy)*.55}if(y>=floor()){y=floor();const hit=Math.abs(vy);if(bounces<3&&hit>260){vy=-hit*.5;vx*=.72;bounces++}else land(bounces>0&&bounces<9)}}
+ if(mode==='held')vx*=.86;
+ if(mode==='ground'){if(goal!==null){const d=goal-x,s=88*k*dt;face=d<0?1:-1;if(Math.abs(d)<=s){x=goal;goal=null;set('sit');busy=n+5000}else x+=Math.sign(d)*s}else if(!calm)think(n);rub=Math.max(0,rub-dt*.5)}
+ const lean=mode==='ground'?0:Math.max(-32,Math.min(32,vx/55));tv+=((lean-tilt)*70-tv*7)*dt;tilt+=tv*dt;
+ const[c,len]=ACT[act],i=calm?0:Math.floor(((n-t0)/1000%len)/len*c),z=S();skin.style.backgroundSize=`${c*z}px ${z}px`;skin.style.backgroundPosition=`${-i*z}px 0`;skin.style.transform=`rotate(${tilt}deg) scaleX(${face})`;
+ cat.style.transform=`translate(${x-z/2}px,${y-z*.785}px)`;const h=Math.max(0,floor()-y)/z;shade.style.transform=`translate(${x-shade.offsetWidth/2}px,${floor()-shade.offsetHeight/2}px) scale(${1+h*.3})`;shade.style.opacity=Math.max(0,1-h*1.3);
+ say.style.transform=`translate(${x-say.offsetWidth/2-z*.06*face}px,${y-z*(act==='sleep'?.42:act==='walk'?.62:.68)}px)`;if(n>talk)say.style.opacity=0}
+speak('拎我起来试试',9);if(innerWidth>1080)setTimeout(()=>{if(mode==='ground'&&!down)open(true)},900);requestAnimationFrame(step);
+/* 下面四只 */
+const reels=[...document.querySelectorAll('.sp4')].map(e=>({e,a:e.dataset.a}));reels.forEach(r=>{r.e.style.backgroundImage=`url(img/${r.a}.webp)`});
+if(!calm)setInterval(()=>{if(document.hidden)return;const n=performance.now()/1000;reels.forEach(r=>{const[c,l]=ACT[r.a];r.e.style.backgroundPosition=`${-Math.floor(n%l/l*c)*r.e.offsetHeight}px 0`})},60);
+$('#arrow').onclick=()=>{const f=$('#mbar').classList.toggle('fold');$('#arrow').setAttribute('aria-expanded',!f)};
+const tick=()=>{const d=new Date();$('#clock').textContent=`${'日一二三四五六'[d.getDay()].padStart(2,'周')} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};tick();setInterval(tick,10000);
+if(!calm)setInterval(()=>{$('#cpu').textContent=Math.round(30+Math.random()*14)+'%'},3000);
+</script>
+</body></html>
