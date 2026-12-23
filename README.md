@@ -40,6 +40,8 @@
 
 <p align="center"><a href="../../releases/latest/download/ragdoll-cat.glb"><b>下载完整版</b></a>（74 MB） &nbsp;&nbsp; <a href="../../releases/latest/download/ragdoll-cat-light.glb"><b>不带毛的轻量版</b></a>（11 MB） &nbsp;&nbsp; <a href="https://lin-pycom.github.io/ragdoll-pet/#model">在网页上转着看</a> &nbsp;&nbsp; <a href="model/README.md">怎么用</a></p>
 
+> 和 Mac 版里的猫不完全一样：应用里近 50 万根毛，完整模型 17 万根，网页展示版 8 万根，轻量版没有毛。通用格式放不下那么多毛，想要最完整的那只，请[装 Mac 版](../../releases/latest)。
+
 ## 服务器怎么样，看一眼就知道
 
 <table><tr>

@@ -49,8 +49,10 @@ pre{margin-top:30px;padding:26px 28px;border-radius:20px;background:#182a3d;colo
 ol{margin:34px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:40px;counter-reset:n}ol li{counter-increment:n;padding-top:18px;border-top:2px solid var(--deep)}ol li:before{content:counter(n);font-size:34px;font-weight:700;color:var(--deep);line-height:1.2;display:block}ol b{font-size:18px}ol span{display:block;color:var(--soft)}
 .safe{margin-top:64px;padding:36px 40px;border-radius:26px;background:var(--blush)}.safe h3{font-size:23px}.safe p{margin-top:10px;max-width:46em}
 footer{background:var(--night);color:#b9cadb;padding:44px 0 54px;font-size:15px}footer a{color:#fff}
+.tip{margin-top:16px;color:var(--soft);font-size:15px}.vers{margin-top:40px}.vers h3{font-size:21px}.vers dl{margin:14px 0 0}.vers dl div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;padding:14px 0;border-top:1px solid rgba(50,82,117,.2)}.vers dt{font-weight:600}.vers dd{margin:0;padding:0;color:var(--soft)}.vers dd b{display:inline-block;min-width:8em;color:var(--night)}
+.repo{display:grid;gap:4px;width:fit-content;max-width:100%;margin-bottom:28px;text-decoration:none}.repo b{font-size:21px}.repo span{font-size:17px;text-decoration:underline;text-underline-offset:4px;overflow-wrap:anywhere}.repo small{font-size:14px}
 @media(max-width:1080px){.get{grid-template-columns:1fr}.demo{grid-template-columns:minmax(0,1fr);gap:26px}.side{padding-top:0;order:-1}.side ul{display:none}.side #d-p{min-height:0}}
-@media(max-width:900px){.stage{height:440px}.sky{min-height:0;padding:22px 12px;margin:0 -12px;border-radius:24px}.pan{padding:16px 15px;font-size:14px}.pan .top span{font-size:12.5px}.mini{width:260px;height:260px;margin:-26px -36px -40px -60px}.cpu strong{font-size:44px}.bar nav,.bar a.l{display:none}.two-col{grid-template-columns:1fr;gap:40px}.caps{grid-template-columns:repeat(2,minmax(0,1fr))}.row{display:none}.caps{gap:34px 16px}.caps div:before{content:"";display:block;width:170px;height:134px;margin:0 auto 10px;background:var(--i) -0px -26px/auto 170px no-repeat}ol{grid-template-columns:1fr;gap:26px}section{padding:76px 0}pre{font-size:13px;padding:22px 20px}.desk{height:max(840px,100svh)}#cat{width:300px;height:300px}#shade{width:180px}#panel{width:236px}.mbar .hide{display:none}.safe{padding:28px 24px}}
+@media(max-width:900px){.vers dl div{grid-template-columns:minmax(0,1fr);gap:4px}.vers dd b{display:block}.stage{height:440px}.sky{min-height:0;padding:22px 12px;margin:0 -12px;border-radius:24px}.pan{padding:16px 15px;font-size:14px}.pan .top span{font-size:12.5px}.mini{width:260px;height:260px;margin:-26px -36px -40px -60px}.cpu strong{font-size:44px}.bar nav,.bar a.l{display:none}.two-col{grid-template-columns:1fr;gap:40px}.caps{grid-template-columns:repeat(2,minmax(0,1fr))}.row{display:none}.caps{gap:34px 16px}.caps div:before{content:"";display:block;width:170px;height:134px;margin:0 auto 10px;background:var(--i) -0px -26px/auto 170px no-repeat}ol{grid-template-columns:1fr;gap:26px}section{padding:76px 0}pre{font-size:13px;padding:22px 20px}.desk{height:max(840px,100svh)}#cat{width:300px;height:300px}#shade{width:180px}#panel{width:236px}.mbar .hide{display:none}.safe{padding:28px 24px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.more,#panel{transition:none}}
 </style>
 </head>
@@ -61,7 +63,7 @@ footer{background:var(--night);color:#b9cadb;padding:44px 0 54px;font-size:15px}
   <div class="hello">
     <h1>让一只猫<br>替你看着服务器</h1>
     <p>它住在 MacBook 桌面上，把服务器的状态变成看得见的样子。<br>出了事，它会跑过来扒拉你的鼠标。</p>
-    <div class="go"><a class="btn" href="https://github.com/lin-pycom/ragdoll-pet/releases/latest">下载 Mac 版</a><a class="btn two" href="https://github.com/lin-pycom/ragdoll-pet">看源码</a></div>
+    <div class="go"><a class="btn" href="https://github.com/lin-pycom/ragdoll-pet/releases/latest">下载 Mac 版</a><a class="btn two" href="https://github.com/lin-pycom/ragdoll-pet">GitHub 项目主页</a></div>
     <p class="need">免费开源。需要 Apple 芯片的 Mac，macOS 14 或更新。</p>
   </div>
   <img id="panel" class="off" src="img/panel.webp" width="680" height="1181" alt="点猫打开的半透明面板：CPU 36%，内存、硬盘、正在跑的任务和进度（演示数据）">
@@ -107,11 +109,20 @@ footer{background:var(--night);color:#b9cadb;padding:44px 0 54px;font-size:15px}
 
 <section id="model"><div class="in">
   <h2>这只猫，你也可以拿去用</h2>
-  <p class="lead">八万根毛、31 根骨头、10 个动作，就在下面，按住转着看。模型免费开放，做游戏、做视频、放进商业项目都行，写明出处就好。</p>
+  <p class="lead">31 根骨头、10 个动作，按住就能转着看。模型免费开放，做游戏、做视频、放进商业项目都行，写明出处就好。</p>
   <div class="stage" id="stage"><button class="btn" id="load">把它请出来（约 10 MB）</button></div>
   <div class="acts" id="acts" role="group" aria-label="切换动作"></div>
+  <p class="tip">上面这只是网页展示版，毛比较少。想要最像真猫的那只，请装 Mac 版。</p>
+  <div class="vers"><h3>几个版本，差在毛上</h3>
+    <dl>
+      <div class="top"><dt>Mac 版里的猫</dt><dd><b>近 50 万根毛</b>最完整的一只，装好后桌面上就是它</dd></div>
+      <div><dt>完整模型</dt><dd><b>17 万根毛</b>通用格式，毛少一些、粗一些，74 MB</dd></div>
+      <div><dt>网页展示版</dt><dd><b>8 万根毛</b>上面能转的这只，减毛是为了打开快</dd></div>
+      <div><dt>轻量模型</dt><dd><b>没有毛</b>只有身体、眼睛和胡须，11 MB</dd></div>
+    </dl>
+  </div>
   <div class="get">
-    <div><a class="btn ink" href="https://github.com/lin-pycom/ragdoll-pet/releases/latest/download/ragdoll-cat.glb">下载模型</a><a class="btn line" href="https://github.com/lin-pycom/ragdoll-pet/releases/latest/download/ragdoll-cat-light.glb">不带毛的轻量版</a><a class="btn line" href="https://github.com/lin-pycom/ragdoll-pet/blob/main/model/README.md">怎么用</a></div>
+    <div><a class="btn ink" href="https://github.com/lin-pycom/ragdoll-pet/releases/latest/download/ragdoll-cat.glb">下载完整模型</a><a class="btn line" href="https://github.com/lin-pycom/ragdoll-pet/releases/latest/download/ragdoll-cat-light.glb">下载轻量模型（没有毛）</a><a class="btn line" href="https://github.com/lin-pycom/ragdoll-pet/blob/main/model/README.md">怎么用</a></div>
     <p>GLB 格式，Blender 和网页直接能用，Unity 要装 glTFast 插件。许可是 CC BY 4.0，照抄这一句就行：<code>布偶猫模型：lin-pycom，github.com/lin-pycom/ragdoll-pet，CC BY 4.0</code></p>
   </div>
 </div></section>
@@ -177,7 +188,7 @@ final class Water: Ability {
   <div class="safe"><h3>它只看，不动手</h3><p>用你自己的 SSH 登录，只运行读取命令，命令全在源码里可以自己查。数据只在你的 Mac 和你的服务器之间走，没有账号，没有统计，也不联网检查更新。</p></div>
 </div></section>
 
-<footer><div class="in">代码用 MIT 许可，猫的 3D 模型用 CC BY 4.0，最初的身形由 AI 生成。<a href="https://github.com/lin-pycom/ragdoll-pet/blob/main/CREDITS.md">来源和许可</a>。页面上的数字都是演示数据。</div></footer>
+<footer><div class="in"><a class="repo" href="https://github.com/lin-pycom/ragdoll-pet"><b>项目主页在 GitHub</b><span>github.com/lin-pycom/ragdoll-pet</span><small>源码、下载、说明和问题反馈都在这里</small></a>代码用 MIT 许可，猫的 3D 模型用 CC BY 4.0，最初的身形由 AI 生成。<a href="https://github.com/lin-pycom/ragdoll-pet/blob/main/CREDITS.md">来源和许可</a>。页面上的数字都是演示数据。</div></footer>
 
 <script>
 const $=s=>document.querySelector(s),desk=$('#desk'),cat=$('#cat'),skin=cat.querySelector('i'),grip=cat.querySelector('s'),shade=$('#shade'),say=$('#say'),panel=$('#panel');
