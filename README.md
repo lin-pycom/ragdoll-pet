@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://lin-pycom.github.io/ragdoll-pet/"><b>在网页上先摸摸它</b></a> &nbsp;&nbsp; <a href="../../releases/latest"><b>下载</b></a> &nbsp;&nbsp; <a href="#第一次使用">第一次使用</a> &nbsp;&nbsp; <a href="#加功能">加功能</a> &nbsp;&nbsp; <a href="#english">English</a>
+  <a href="https://lin-pycom.github.io/ragdoll-pet/"><b>在网页上先摸摸它</b></a> &nbsp;&nbsp; <a href="../../releases/latest"><b>下载</b></a> &nbsp;&nbsp; <a href="#第一次使用">第一次使用</a> &nbsp;&nbsp; <a href="model/README.md">3D 模型</a> &nbsp;&nbsp; <a href="#加功能">加功能</a> &nbsp;&nbsp; <a href="#english">English</a>
 </p>
 
 ## 它平时干什么
@@ -31,6 +31,14 @@
 - 鼠标在它身上来回蹭，它会眯起眼睛冒爱心；左右滑动可以转着看。
 - 双指捏合，或按住 Option 滚动，随意调大小。
 - 不挡你点别的窗口。右键可以把它收起来，只留菜单栏图标。
+
+## 这只猫的 3D 模型，免费拿去用
+
+<p align="center"><a href="model/README.md"><img src="docs/img/model.jpg" alt="同一只猫：站着、坐着、伸懒腰" width="100%"></a></p>
+
+带绒毛、骨骼、眨眼和 **10 个动作**的 GLB，Blender 和网页实测可用，Unity 装 glTFast 插件后可以导入。做游戏、视频、商业项目都可以，写明出处就行（CC BY 4.0）。
+
+<p align="center"><a href="../../releases/latest/download/ragdoll-cat.glb"><b>下载完整版</b></a>（74 MB） &nbsp;&nbsp; <a href="../../releases/latest/download/ragdoll-cat-light.glb"><b>不带毛的轻量版</b></a>（11 MB） &nbsp;&nbsp; <a href="https://lin-pycom.github.io/ragdoll-pet/#model">在网页上转着看</a> &nbsp;&nbsp; <a href="model/README.md">怎么用</a></p>
 
 ## 服务器怎么样，看一眼就知道
 
@@ -109,6 +117,8 @@ A real-time 3D ragdoll cat that lives on your MacBook desktop and keeps an eye o
 
 Read-only: it uses your existing SSH login and only runs read commands, with nothing resident on the server. Requires an Apple silicon Mac with macOS 14 or later. The interface is in Chinese for now. [Try the cat in your browser](https://lin-pycom.github.io/ragdoll-pet/).
 
+**The cat model is free to use** under CC BY 4.0: a GLB with fur, a 31-bone skeleton, a blink morph and 10 animation clips. [Download](../../releases/latest/download/ragdoll-cat.glb) or read [the notes](model/README.md). Please credit "Ragdoll cat model by lin-pycom, https://github.com/lin-pycom/ragdoll-pet, CC BY 4.0".
+
 ## 许可
 
-代码用 [MIT](LICENSE)。猫的 3D 模型数据由 AI 生成后再加工，只随应用提供，不在 MIT 范围内；这个和其他来源见 [CREDITS.md](CREDITS.md)。
+代码用 [MIT](LICENSE)。猫的 3D 模型用 [CC BY 4.0](model/LICENSE)，写明出处就能自由使用、修改、商用。来源见 [CREDITS.md](CREDITS.md)。

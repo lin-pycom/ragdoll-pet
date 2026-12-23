@@ -1,7 +1,7 @@
 # 用到的别人的东西
 
-- **猫的模型**：身形由腾讯混元 3D 2.0 按参考图生成（AI 生成内容），再用脚本重做外形、毛、花纹、尾巴和骨骼。眼皮、鼻头、耳廓的局部形状借自 BlenderKit 的一个免版税小猫模型。
-  因此猫的数据文件（应用包里的 `Resources/cat/`）**不在本仓库的 MIT 许可范围内**：可以随本应用使用，不要把它当作 3D 模型素材单独发布或出售。
+- **猫的模型**：最初的身形由腾讯混元 3D 2.0 按参考图生成（AI 生成内容），外形、五官、花纹、绒毛、尾巴、骨骼和动作由本项目的脚本重做。模型用 CC BY 4.0 开放，说明见 [model/README.md](model/README.md)。
+- **网页上的 3D 展示**：[model-viewer](https://github.com/google/model-viewer)（Google，Apache-2.0）和 [meshoptimizer](https://github.com/zeux/meshoptimizer) 的解码器（MIT）。
 - **甩出去的物理**（`Sources/Throw.swift`）：移植自 [IvenKooLab/desktop-pet](https://github.com/IvenKooLab/desktop-pet)（Comi），MIT 许可，全文如下。
 
 MIT License

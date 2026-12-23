@@ -33,18 +33,22 @@ section{padding:112px 0}.in{width:var(--wrap);margin:auto}h2{font-size:clamp(29p
 .caps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;text-align:center;padding-top:18px}.caps b{display:block;font-size:18px}.caps span{color:var(--soft);font-size:15.5px;display:block;line-height:1.6}
 .two-col{display:grid;grid-template-columns:1.05fr 1fr;gap:72px;align-items:center}.shot{border-radius:26px;overflow:hidden}
 dl{margin-top:30px;display:grid;gap:22px}dt{font-weight:650;font-size:18px}dd{margin:3px 0 0;color:var(--soft)}
+.stage{position:relative;height:min(620px,72vh);margin-top:36px;border-radius:30px;background:linear-gradient(#c3d6e8,#e9eef4 62%,#d3dfeb);display:grid;place-items:center;overflow:hidden}.stage model-viewer{position:absolute;inset:0;width:100%;height:100%;--progress-bar-color:#3f678b}.stage .btn{background:var(--night);color:#fff;border:0;font:inherit;font-weight:600;cursor:pointer}.stage p{color:var(--soft)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;min-height:44px}.acts button{font:inherit;font-size:16px;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}.acts button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.get{margin-top:34px;display:grid;grid-template-columns:auto 1fr;gap:18px 40px;align-items:start}.get>div{display:flex;flex-wrap:wrap;gap:12px}.btn.ink{background:var(--night);color:#fff}.btn.line{background:none;border:1.5px solid var(--deep);color:var(--deep)}.get p{color:var(--soft);font-size:16px}.get code{display:block;color:var(--ink);font-size:14px;margin-top:4px;user-select:all}
 .dark{background:var(--night);color:#eef4fa}.dark .lead,.dark dd{color:#b9cadb}
 pre{margin-top:30px;padding:26px 28px;border-radius:20px;background:#182a3d;color:#dce8f4;font-size:14.5px;line-height:1.95;overflow-x:auto}pre em{font-style:normal;color:#8fa9c2}pre u{text-decoration:none;color:#ffd9b0}.lite pre{background:#fff;color:var(--ink);border:1px solid var(--line)}.lite pre em{color:#6b8096}.lite pre u{color:#a34f22}
 .mbar{margin-top:36px;display:flex;justify-content:flex-end;align-items:center;gap:20px;height:58px;padding:0 24px;border-radius:18px;color:#fff;background:linear-gradient(90deg,#6f97c3,#587fa3);overflow:hidden;font-size:16px;font-variant-numeric:tabular-nums}.mbar svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}.more{display:flex;gap:20px;align-items:center;transition:max-width .4s,opacity .3s;max-width:340px;overflow:hidden}.more:after{content:"";width:1.5px;height:20px;background:rgba(255,255,255,.55)}.fold .more{max-width:0;opacity:0;margin-right:-20px}.mbar button{all:unset;cursor:pointer;width:44px;height:44px;margin:0 -12px;display:grid;place-items:center;border-radius:10px}.mbar button:hover{background:rgba(255,255,255,.16)}.mbar button:focus-visible{outline:3px solid #ffd39a}.mbar button svg{transition:transform .3s}.fold button svg{transform:rotate(180deg)}.mbar .me{display:flex;align-items:center;gap:7px;font-weight:600}.mbar .me img{width:27px}
 ol{margin:34px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:40px;counter-reset:n}ol li{counter-increment:n;padding-top:18px;border-top:2px solid var(--deep)}ol li:before{content:counter(n);font-size:34px;font-weight:700;color:var(--deep);line-height:1.2;display:block}ol b{font-size:18px}ol span{display:block;color:var(--soft)}
 .safe{margin-top:64px;padding:36px 40px;border-radius:26px;background:var(--blush)}.safe h3{font-size:23px}.safe p{margin-top:10px;max-width:46em}
 footer{background:var(--night);color:#b9cadb;padding:44px 0 54px;font-size:15px}footer a{color:#fff}
-@media(max-width:900px){.bar nav,.bar a.l{display:none}.two-col{grid-template-columns:1fr;gap:40px}.caps{grid-template-columns:repeat(2,minmax(0,1fr))}.row{display:none}.caps{gap:34px 16px}.caps div:before{content:"";display:block;width:170px;height:134px;margin:0 auto 10px;background:var(--i) -0px -26px/auto 170px no-repeat}ol{grid-template-columns:1fr;gap:26px}section{padding:76px 0}pre{font-size:13px;padding:22px 20px}.desk{height:max(840px,100svh)}#cat{width:300px;height:300px}#shade{width:180px}#panel{width:236px}.mbar .hide{display:none}.safe{padding:28px 24px}}
+@media(max-width:1080px){.get{grid-template-columns:1fr}}
+@media(max-width:900px){.stage{height:440px}.bar nav,.bar a.l{display:none}.two-col{grid-template-columns:1fr;gap:40px}.caps{grid-template-columns:repeat(2,minmax(0,1fr))}.row{display:none}.caps{gap:34px 16px}.caps div:before{content:"";display:block;width:170px;height:134px;margin:0 auto 10px;background:var(--i) -0px -26px/auto 170px no-repeat}ol{grid-template-columns:1fr;gap:26px}section{padding:76px 0}pre{font-size:13px;padding:22px 20px}.desk{height:max(840px,100svh)}#cat{width:300px;height:300px}#shade{width:180px}#panel{width:236px}.mbar .hide{display:none}.safe{padding:28px 24px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.more,#panel{transition:none}}
 </style>
 </head>
 <body>
-<header class="bar"><b>布偶猫</b><a class="l" href="#life">它的日常</a><a class="l" href="#tasks">看服务器</a><a class="l" href="#more">加功能</a><a class="l" href="#install">安装</a><span class="sp"></span><a href="https://github.com/lin-pycom/ragdoll-pet">GitHub</a><span class="st" title="演示数字"><img src="img/face.png" alt=""><span id="cpu">36%</span></span><span id="clock"></span></header>
+<header class="bar"><b>布偶猫</b><a class="l" href="#life">它的日常</a><a class="l" href="#model">3D 模型</a><a class="l" href="#tasks">看服务器</a><a class="l" href="#more">加功能</a><a class="l" href="#install">安装</a><span class="sp"></span><a href="https://github.com/lin-pycom/ragdoll-pet">GitHub</a><span class="st" title="演示数字"><img src="img/face.png" alt=""><span id="cpu">36%</span></span><span id="clock"></span></header>
 
 <div class="desk" id="desk">
   <div class="hello">
@@ -68,6 +72,17 @@ footer{background:var(--night);color:#b9cadb;padding:44px 0 54px;font-size:15px}
     <div style="--i:url(img/lifted.webp)"><b>拎起来</b><span>能拖、能甩，撞到屏幕边会弹回来</span></div>
     <div style="--i:url(img/stretch.webp)"><b>伸懒腰</b><span>你回到电脑前的时候</span></div>
     <div style="--i:url(img/sleep.webp)"><b>一直睡</b><span>嫌它走动就点“让它睡觉”</span></div>
+  </div>
+</div></section>
+
+<section id="model"><div class="in">
+  <h2>这只猫，你也可以拿去用</h2>
+  <p class="lead">八万根毛、31 根骨头、10 个动作，就在下面，按住转着看。模型免费开放，做游戏、做视频、放进商业项目都行，写明出处就好。</p>
+  <div class="stage" id="stage"><button class="btn" id="load">把它请出来（约 10 MB）</button></div>
+  <div class="acts" id="acts" role="group" aria-label="切换动作"></div>
+  <div class="get">
+    <div><a class="btn ink" href="https://github.com/lin-pycom/ragdoll-pet/releases/latest/download/ragdoll-cat.glb">下载模型</a><a class="btn line" href="https://github.com/lin-pycom/ragdoll-pet/releases/latest/download/ragdoll-cat-light.glb">不带毛的轻量版</a><a class="btn line" href="https://github.com/lin-pycom/ragdoll-pet/blob/main/model/README.md">怎么用</a></div>
+    <p>GLB 格式，Blender 和网页直接能用，Unity 要装 glTFast 插件。许可是 CC BY 4.0，照抄这一句就行：<code>布偶猫模型：lin-pycom，github.com/lin-pycom/ragdoll-pet，CC BY 4.0</code></p>
   </div>
 </div></section>
 
@@ -132,7 +147,7 @@ final class Water: Ability {
   <div class="safe"><h3>它只看，不动手</h3><p>用你自己的 SSH 登录，只运行读取命令，命令全在源码里可以自己查。数据只在你的 Mac 和你的服务器之间走，没有账号，没有统计，也不联网检查更新。</p></div>
 </div></section>
 
-<footer><div class="in">代码用 MIT 许可。猫的 3D 模型由 AI 生成后再加工，只随应用使用，<a href="https://github.com/lin-pycom/ragdoll-pet/blob/main/CREDITS.md">来源和许可</a>。页面上的数字都是演示数据。</div></footer>
+<footer><div class="in">代码用 MIT 许可，猫的 3D 模型用 CC BY 4.0，最初的身形由 AI 生成。<a href="https://github.com/lin-pycom/ragdoll-pet/blob/main/CREDITS.md">来源和许可</a>。页面上的数字都是演示数据。</div></footer>
 
 <script>
 const $=s=>document.querySelector(s),desk=$('#desk'),cat=$('#cat'),skin=cat.querySelector('i'),grip=cat.querySelector('s'),shade=$('#shade'),say=$('#say'),panel=$('#panel');
@@ -170,6 +185,13 @@ function step(n){requestAnimationFrame(step);if(!seen){prev=n;return}const dt=Ma
  cat.style.transform=`translate(${x-z/2}px,${y-z*.785}px)`;const h=Math.max(0,floor()-y)/z;shade.style.transform=`translate(${x-shade.offsetWidth/2}px,${floor()-shade.offsetHeight/2}px) scale(${1+h*.3})`;shade.style.opacity=Math.max(0,1-h*1.3);
  say.style.transform=`translate(${x-say.offsetWidth/2-z*.06*face}px,${y-z*(act==='sleep'?.42:act==='walk'?.62:.68)}px)`;if(n>talk)say.style.opacity=0}
 speak('拎我起来试试',9);if(innerWidth>1080)setTimeout(()=>{if(mode==='ground'&&!down)open(true)},900);requestAnimationFrame(step);
+/* 可以转的 3D 猫：看到这一段才加载；手机上点了才加载 */
+const CLIPS=[['sit','坐着'],['idle','站着'],['walk','走'],['run','跑'],['groom','舔爪'],['stretch','伸懒腰'],['paw','扒拉'],['lie','趴着'],['sleep','睡觉'],['lifted','被拎起来']];let asked=false;
+async function bring(){if(asked)return;asked=true;const st=$('#stage');st.innerHTML='<p>正在过来…</p>';try{await import('./js/model-viewer.min.js');const MV=customElements.get('model-viewer');MV.meshoptDecoderLocation=new URL('js/meshopt_decoder.js',location.href).href;
+ const v=document.createElement('model-viewer');for(const[k,s]of Object.entries({src:'model/cat.glb',alt:'可以旋转的布偶猫 3D 模型','camera-controls':'','touch-action':'pan-y','animation-name':'sit',autoplay:'','camera-orbit':'34deg 80deg 4.1m','camera-target':'0m 0.5m -0.05m','min-camera-orbit':'auto 40deg 1.6m','max-camera-orbit':'auto 95deg 6m','field-of-view':'26deg','shadow-intensity':'1','shadow-softness':'0.9',exposure:'.9','tone-mapping':'neutral','interaction-prompt':'none'}))v.setAttribute(k,s);
+ v.addEventListener('load',()=>{const p=st.querySelector('p');if(p)p.remove();CLIPS.forEach(([n,t],i)=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',i===0);b.onclick=()=>{v.animationName=n;v.play();$('#acts').querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o===b))};$('#acts').append(b)})});
+ v.addEventListener('error',()=>{st.innerHTML='<p>没加载成功，刷新一下再试。</p>'});st.append(v)}catch(e){st.innerHTML='<p>没加载成功，刷新一下再试。</p>'}}
+$('#load').onclick=bring;if(innerWidth>900&&!(navigator.connection&&navigator.connection.saveData))new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();bring()}},{rootMargin:'300px'}).observe($('#stage'));
 /* 下面四只 */
 const reels=[...document.querySelectorAll('.sp4')].map(e=>({e,a:e.dataset.a}));reels.forEach(r=>{r.e.style.backgroundImage=`url(img/${r.a}.webp)`});
 if(!calm)setInterval(()=>{if(document.hidden)return;const n=performance.now()/1000;reels.forEach(r=>{const[c,l]=ACT[r.a];r.e.style.backgroundPosition=`${-Math.floor(n%l/l*c)*r.e.offsetHeight}px 0`})},60);
