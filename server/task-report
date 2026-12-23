@@ -1,7 +1,9 @@
 #!/bin/bash
 # task-report：告诉桌面上的猫，一个任务怎么样了。只写一个小文件，不联网、不常驻
 #   task-report 编号 running|done|fail|warn|paused [选项]      task-report hide 编号（撤掉，移到 old/）      task-report list
-#   --name 显示名   --icon 图标（SF Symbols 名，可不写）   --msg 一句话   --progress 0-100   --ttl 秒（running 超过这么久没更新，算没动静）   --say 让猫说的话
+#   --name 显示名   --icon 图标（SF Symbols 名，可不写）   --msg 一句话   --progress 0-100   --ttl 秒（running 超过这么久没更新，算没动静）   --say 让猫说的话   --url 点开能跳的网址
+#   task-report app 编号 --name 显示名 [--about 一句话简介] [--icon 图标] [--match 容器或服务名的开头]... [--link "名字=https://网址"]...    登记一个项目，点小图标就能看简介、跳网页
+#   task-report app list | app show 编号 | app hide 编号
 #   task-report run 编号 [--name 显示名] -- 命令...            自动报开始、完成、失败，退出码不变
 # 不要写密码、令牌、个人信息。格式说明见 TASK-BOARD.md
 set -u; D="${TASK_BOARD:-$HOME/.task-board}"; die() { echo "task-report: $1" >&2; exit 2; }
@@ -9,15 +11,25 @@ mkdir -p "$D/old"; ok() { [[ $1 =~ ^[A-Za-z0-9][A-Za-z0-9_.-]{0,60}$ ]] || die "
 case "${1:-}" in
   list) for f in "$D"/*.json; do [ -e "$f" ] && jq -r '[.id,.state,(.name//""),(.msg//""),(.at|localtime|strftime("%m-%d %H:%M"))]|@tsv' "$f"; done; exit 0 ;;
   hide) ok "${2:-}"; [ -f "$D/$2.json" ] && mv -f "$D/$2.json" "$D/old/"; exit 0 ;;
+  app) shift; mkdir -p "$D/apps/old"; id=${1:-}; shift
+    case $id in list) for f in "$D"/apps/*.json; do [ -e "$f" ] && jq -r '[.id,(.name//""),(.about//""),((.links//[])|map(.url)|join(" "))]|@tsv' "$f"; done; exit 0 ;;
+      show) ok "${1:-}"; jq . "$D/apps/$1.json"; exit ;; hide) ok "${1:-}"; [ -f "$D/apps/$1.json" ] && mv -f "$D/apps/$1.json" "$D/apps/old/"; exit 0 ;; esac
+    ok "$id"; a='{}'; [ -f "$D/apps/$id.json" ] && a=$(cat "$D/apps/$id.json"); m='[]'; l='[]'      # 只改给了的，其他的留着
+    while [ $# -gt 0 ]; do [ $# -ge 2 ] || die "$1 后面少了内容"
+      case $1 in --name|--about|--icon) a=$(jq -c --arg k "${1#--}" --arg v "$2" '.[$k]=$v' <<<"$a") ;; --match) m=$(jq -c --arg v "$2" '.+[$v]' <<<"$m") ;;
+        --link) n=; u=$2; [[ $2 =~ ^([^=:/]+)=(https?://.*)$ ]] && { n=${BASH_REMATCH[1]}; u=${BASH_REMATCH[2]}; }; [[ $u =~ ^https?://[^[:space:]]+$ ]] || die "网址要以 http:// 或 https:// 开头"
+          l=$(jq -c --arg n "$n" --arg u "$u" '.+[{name:$n,url:$u}|with_entries(select(.value!=""))]' <<<"$l") ;; *) die "不认识 $1" ;; esac; shift 2; done
+    t=$(mktemp "$D/apps/.new.XXXXXX") || exit 1
+    jq -c --arg id "$id" --argjson m "$m" --argjson l "$l" '.id=$id|if ($m|length)>0 then .match=$m else . end|if ($l|length)>0 then .links=$l else . end' <<<"$a" > "$t" && mv -f "$t" "$D/apps/$id.json"; exit ;;
   run) shift; id=${1:-}; ok "$id"; shift; name=(); [ "${1:-}" = --name ] && { name=(--name "$2"); shift 2; }; [ "${1:-}" = -- ] || die "命令前面要有 --"; shift
     "$0" "$id" running "${name[@]}"; "$@"; c=$?; if [ $c = 0 ]; then "$0" "$id" done "${name[@]}"; else "$0" "$id" fail "${name[@]}" --msg "退出码 $c"; fi; exit $c ;;
-  ""|-h|--help) sed -n '2,6p' "$0" | cut -c3-; exit 0 ;;
+  ""|-h|--help) sed -n '2,8p' "$0" | cut -c3-; exit 0 ;;
 esac
 id=$1; ok "$id"; st=${2:-}; shift 2 2>/dev/null || die "少了状态"; case $st in running|done|fail|warn|paused) ;; *) die "状态只能是 running done fail warn paused" ;; esac
-name= icon= msg= prog=null ttl=null say=
-while [ $# -gt 0 ]; do [ $# -ge 2 ] || die "$1 后面少了内容"; case $1 in --name) name=$2 ;; --icon) icon=$2 ;; --msg) msg=$2 ;; --say) say=$2 ;; --progress) prog=$2 ;; --ttl) ttl=$2 ;; *) die "不认识 $1" ;; esac; shift 2; done
+name= icon= msg= prog=null ttl=null say= url=
+while [ $# -gt 0 ]; do [ $# -ge 2 ] || die "$1 后面少了内容"; case $1 in --name) name=$2 ;; --icon) icon=$2 ;; --msg) msg=$2 ;; --say) say=$2 ;; --progress) prog=$2 ;; --ttl) ttl=$2 ;; --url) url=$2; [[ $url =~ ^https?://[^[:space:]]+$ ]] || die "网址要以 http:// 或 https:// 开头" ;; *) die "不认识 $1" ;; esac; shift 2; done
 [[ $prog =~ ^(null|[0-9]+(\.[0-9]+)?)$ && $ttl =~ ^(null|[0-9]+)$ ]] || die "进度和 ttl 要是数字"
 [ -z "$name" ] && [ -f "$D/$id.json" ] && name=$(jq -r '.name//""' "$D/$id.json" 2>/dev/null)      # 名字报过一次就记住
 t=$(mktemp "$D/.new.XXXXXX") || exit 1
-jq -nc --arg id "$id" --arg s "$st" --arg n "$name" --arg i "$icon" --arg m "$msg" --arg y "$say" --argjson p "$prog" --argjson l "$ttl" \
-  '{id:$id,state:$s,at:now,name:$n,icon:$i,msg:$m,say:$y,progress:$p,ttl:$l}|with_entries(select(.value!=null and .value!=""))' > "$t" && mv -f "$t" "$D/$id.json"
+jq -nc --arg id "$id" --arg s "$st" --arg n "$name" --arg i "$icon" --arg m "$msg" --arg y "$say" --arg u "$url" --argjson p "$prog" --argjson l "$ttl" \
+  '{id:$id,state:$s,at:now,name:$n,icon:$i,msg:$m,say:$y,url:$u,progress:$p,ttl:$l}|with_entries(select(.value!=null and .value!=""))' > "$t" && mv -f "$t" "$D/$id.json"

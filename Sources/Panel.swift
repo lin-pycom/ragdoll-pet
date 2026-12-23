@@ -22,15 +22,18 @@ func rate(_ b: Double?) -> String {
     let page = PageState(); private let glass = NSVisualEffectView(); private var host: NSHostingView<PanelView>!
     private var topEdge: NSLayoutConstraint!, bottomEdge: NSLayoutConstraint!, spot: Spot?, watch: [Any] = [], look: NSKeyValueObservation?
     var pinned = false, cursor: () -> NSPoint = { NSEvent.mouseLocation }      // 自测用：不理会别的应用里的点击；假鼠标
+    private let side = SidePanel()
     private var dismissed: (at: TimeInterval, where: NSPoint)?
 
     init(server: Server, stage: Stage) {
         self.server = server; self.stage = stage; spin = SpinView(stage.device)
         host = NSHostingView(rootView: PanelView(server: server, page: page, spin: spin, close: { [weak self] in self?.hide() }, changed: { [weak self] in self?.onSettings() },
                                                  resized: { [weak self] z in DispatchQueue.main.async { self?.fit(z.height) } }))
+        page.pick = { [weak self] j, r in self?.pick(j, r) }; page.jump = { [weak self] u in guard let self else { return }; if !server.isDemo { NSWorkspace.shared.open(u) }; hide() }
+        side.setup(server, page) { [weak self] in self?.page.open = nil; self?.side.hide() }
         host.sizingOptions = [.intrinsicContentSize]; host.translatesAutoresizingMaskIntoConstraints = false
         window.isOpaque = false; window.backgroundColor = .clear; window.level = .popUpMenu; window.hasShadow = true; window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]; window.hidesOnDeactivate = false; window.isReleasedWhenClosed = false
-        window.onEscape = { [weak self] in self?.hide() }
+        window.onEscape = { [weak self] in if self?.page.open != nil { self?.page.open = nil; self?.side.hide() } else { self?.hide() } }
         glass.state = .active; glass.blendingMode = .behindWindow
         let mask = NSImage(size: .init(width: 45, height: 45), flipped: false) { NSBezierPath(roundedRect: $0, xRadius: 22, yRadius: 22).fill(); return true }
         mask.capInsets = .init(top: 22, left: 22, bottom: 22, right: 22); mask.resizingMode = .stretch; glass.maskImage = mask
@@ -58,9 +61,17 @@ func rate(_ b: Double?) -> String {
         guard watch.isEmpty else { return }
         let kinds: NSEvent.EventTypeMask = [.leftMouseDown, .rightMouseDown]
         if let g = NSEvent.addGlobalMonitorForEvents(matching: kinds, handler: { [weak self] _ in MainActor.assumeIsolated { if let self, !self.pinned { self.outside() } } }) { watch.append(g) }
-        if let l = NSEvent.addLocalMonitorForEvents(matching: kinds, handler: { [weak self] e in MainActor.assumeIsolated { if let self, e.window !== self.window { self.outside() } }; return e }) { watch.append(l) }
+        if let l = NSEvent.addLocalMonitorForEvents(matching: kinds, handler: { [weak self] e in MainActor.assumeIsolated { if let self, e.window !== self.window, e.window !== self.side.window { self.outside() } }; return e }) { watch.append(l) }
     }
-    func hide() { window.makeFirstResponder(nil); window.orderOut(nil); server.fast = false; watch.forEach { NSEvent.removeMonitor($0) }; watch = [] }
+    /// 点了一个小图标：旁边弹出它的小监控；再点一次收起；双击或按住 ⌘ 点直接打开网页
+    private func pick(_ name: String, _ r: CGRect) {
+        let j = server.stats?.jobs.first { $0.name == name }, e = NSApp.currentEvent
+        if let u = j?.more.links.first?.web, e?.modifierFlags.contains(.command) == true || (e?.type == .leftMouseUp && e?.clickCount == 2) { page.jump(u); return }
+        if page.open == name { page.open = nil; side.hide(); return }
+        page.open = name; side.show(beside: window, at: window.frame.maxY - r.midY, away: spot)
+    }
+    var card: NSWindow { side.window }      // 自测用
+    func hide() { page.open = nil; side.hide(); window.makeFirstResponder(nil); window.orderOut(nil); server.fast = false; watch.forEach { NSEvent.removeMonitor($0) }; watch = [] }
     var outsides = 0      // 自测用：点别处关掉过几次
     private func outside() { outsides += 1; dismissed = (ProcessInfo.processInfo.systemUptime, cursor()); hide() }
     /// 窗口跟着内容变高变矮
@@ -75,9 +86,9 @@ func rate(_ b: Double?) -> String {
 
 /// 面板放哪儿。打开时定好，之后只有高度会变：菜单栏下面的上边不动，猫旁边的靠近猫脚（或猫头）那条边不动
 struct Spot {
-    let x: CGFloat, y: CGFloat, fromTop: Bool, visible: NSRect
+    let x: CGFloat, y: CGFloat, fromTop: Bool, visible: NSRect, near: NSRect
     init(near: NSRect, visible v: NSRect) {
-        let w = PanelController.width, m: CGFloat = 8, lo = v.minX + m, hi = v.maxX - m - w; visible = v
+        let w = PanelController.width, m: CGFloat = 8, lo = v.minX + m, hi = v.maxX - m - w; visible = v; self.near = near
         if near.isEmpty || !v.insetBy(dx: -1, dy: -60).intersects(near) { x = hi; y = v.maxY - m; fromTop = true; return }      // 图标被系统藏起来了：靠右上角
         if near.height < 45, near.midY > v.maxY - 45 { x = min(max(near.midX - w / 2, lo), hi); y = min(near.minY - 6, v.maxY - 2); fromTop = true; return }      // 菜单栏图标
         let gap: CGFloat = 10, left = near.minX - gap - w, right = near.maxX + gap
@@ -139,11 +150,14 @@ private struct SpinBox: NSViewRepresentable {
 // MARK: - 内容
 
 @MainActor @Observable final class PageState {
-    var settings = false
+    var settings = false { didSet { if settings, let o = open { pick(o, .zero) } } }
+    var open: String?            // 正在看哪个小任务的细节
+    @ObservationIgnored var pick: (String, CGRect) -> Void = { _, _ in }
+    @ObservationIgnored var jump: (URL) -> Void = { _ in }
     var room: CGFloat = 220      // “小任务”最多占多高，矮屏幕会小一些
 }
 
-@MainActor private extension Server {
+@MainActor extension Server {
     var isDemo: Bool { (UserDefaults.standard.string(forKey: "demo") ?? "").hasPrefix("fake") }
     /// 演示时不露出真名字
     var shownHost: String { isDemo ? "my-server" : host }
@@ -190,7 +204,7 @@ struct PanelView: View {
                 meter("内存", s.mem, "\(String(format: "%.1f", s.memUsed / 1e9)) / \(String(format: "%.1f", s.memTotal / 1e9)) GB")
                 meter("硬盘", s.disk, "\(String(format: "%.0f", s.diskUsed / 1e9)) / \(String(format: "%.0f", s.diskTotal / 1e9)) GB")
             }
-            if !s.jobs.isEmpty { line; JobList(jobs: s.jobs, room: page.room) }
+            if !s.jobs.isEmpty { line; JobList(jobs: s.jobs, room: page.room, page: page) }
             if !s.eaters.isEmpty { line; title("最占内存")
                 Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 6) { ForEach(s.eaters) { e in meter(e.name.count > 16 ? e.name.prefix(15) + "…" : e.name, e.mb / max(s.eaters[0].mb, 1), bytes(e.mb * 1048576), 0.4) } } }
         }
@@ -213,7 +227,8 @@ struct PanelView: View {
 
 /// 小任务：正在做的、出问题的各占一张小卡片讲清楚；正常的收成图标，指到哪个就说哪个。太多时在里面滚动
 private struct JobList: View {
-    let jobs: [Job], room: CGFloat
+    let jobs: [Job], room: CGFloat, page: PageState
+    @State private var spots: [String: CGRect] = [:]      // 每个图标在窗口里的位置，小卡片要对着它弹
     private static let dim = Color.primary.opacity(0.68)      // 有遮罩时 .secondary 在深色下会看不见
     @State private var tall: CGFloat = 0
     @State private var more = false      // 下面还有没看到的
@@ -227,25 +242,25 @@ private struct JobList: View {
                     headline(calm, off, alone: hot.isEmpty).padding(.top, hot.isEmpty ? 0 : 2)
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 8), spacing: 3) { ForEach(Array((calm + off).enumerated()), id: \.offset) { icon($0.element) } }.padding(.horizontal, -5)
                 }
-            }
+            }.padding(.horizontal, 5)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { tall = $0 }
             .onGeometryChange(for: CGFloat.self) { $0.frame(in: .scrollView).maxY } action: { more = $0 > room + 3 }
         }
         .scrollBounceBehavior(.basedOnSize).frame(maxHeight: room)
-        .mask { VStack(spacing: 0) { Rectangle(); LinearGradient(colors: [.black, .black.opacity(more ? 0.1 : 1)], startPoint: .top, endPoint: .bottom).frame(height: 24) } }
+        .mask { VStack(spacing: 0) { Rectangle(); LinearGradient(colors: [.black, .black.opacity(more ? 0.1 : 1)], startPoint: .top, endPoint: .bottom).frame(height: 24) } }.padding(.horizontal, -5)      // 左右各让 5，最边上的图标底色才不会被切掉
     }
     /// 平时说总的情况；鼠标指到图标上，就换成那一个的名字和状态
     private func headline(_ calm: [Job], _ off: [Job], alone: Bool) -> some View {
-        let j = (calm + off).first { $0.name == at }
+        let j = (calm + off).first { $0.name == at ?? page.open }, live = calm.filter { $0.total > 0 }.count
         return HStack(spacing: 8) {
-            Text(j?.name ?? (calm.isEmpty ? "都暂停了" : alone ? "\(calm.count) 个任务都正常" : "其余 \(calm.count) 个都正常")).fontWeight(.semibold).lineLimit(1); Spacer(minLength: 4)
+            Text(j?.name ?? (calm.isEmpty ? "都暂停了" : alone ? "\(live) 个任务都正常" : "其余 \(live) 个都正常")).fontWeight(.semibold).lineLimit(1); Spacer(minLength: 4)
             Text(j.map(Self.say) ?? (off.isEmpty ? "" : off.count == 1 ? "\(off[0].name) 暂停中" : "\(off.count) 个暂停中")).font(.system(size: 12)).foregroundStyle(Self.dim).lineLimit(1)
         }.frame(height: 17)
     }
     private static func say(_ j: Job) -> String { !j.note.isEmpty ? (j.paused ? "已暂停，\(j.note)" : j.note) : j.name == "定时任务" ? "\(j.total) 个都按时" : j.state }
     private func icon(_ j: Job) -> some View {
         Image(systemName: Icons.pick(j.name, j.icon)).font(.system(size: 14.5)).foregroundStyle(.primary.opacity(j.paused ? 0.38 : 0.88)).frame(maxWidth: .infinity).frame(height: 29)
-            .background(.primary.opacity(at == j.name ? 0.14 : 0), in: .rect(cornerRadius: 8)).contentShape(.rect)
+            .background(.primary.opacity(page.open == j.name ? 0.24 : at == j.name ? 0.14 : 0), in: .rect(cornerRadius: 8)).contentShape(.rect).modifier(Tap(j: j, page: page, spots: $spots))
             .onHover { if $0 { at = j.name } else if at == j.name { at = nil } }.accessibilityLabel("\(j.name)，\(Self.say(j))")
     }
     private func card(_ j: Job) -> some View {
@@ -259,11 +274,20 @@ private struct JobList: View {
                 if let p = j.progress { GeometryReader { g in ZStack(alignment: .leading) { Capsule().fill(.primary.opacity(0.15)); Capsule().fill(.primary.opacity(0.8)).frame(width: max(4, g.size.width * max(0, min(p, 1)))) } }.frame(height: 4) }
                 if !say.isEmpty { Text(say).font(.system(size: 12)).foregroundStyle(j.bad ? AnyShapeStyle(.primary) : AnyShapeStyle(Self.dim)).lineLimit(2).fixedSize(horizontal: false, vertical: true) }
             }
-        }.padding(10).background(.primary.opacity(0.08), in: .rect(cornerRadius: 13)).help("\(j.name)：\(say)").accessibilityElement(children: .combine)
+        }.padding(10).background(.primary.opacity(page.open == j.name ? 0.16 : 0.08), in: .rect(cornerRadius: 13)).contentShape(.rect).modifier(Tap(j: j, page: page, spots: $spots)).help("\(j.name)：\(say)").accessibilityElement(children: .combine)
     }
 }
 
-private struct Hairline: View { var body: some View { Rectangle().fill(.primary.opacity(0.12)).frame(height: 1) } }
+/// 能点开看细节
+private struct Tap: ViewModifier {
+    let j: Job, page: PageState; @Binding var spots: [String: CGRect]
+    func body(content: Content) -> some View {
+        content.onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { spots[j.name] = $0 }.onTapGesture { page.pick(j.name, spots[j.name] ?? .zero) }
+            .accessibilityAddTraits(.isButton).accessibilityAction { page.pick(j.name, spots[j.name] ?? .zero) }
+    }
+}
+
+struct Hairline: View { var body: some View { Rectangle().fill(.primary.opacity(0.12)).frame(height: 1) } }
 
 struct FootButton: View {
     let t: String, act: () -> Void; @State private var on = false; @Environment(\.isEnabled) private var ready

@@ -51,6 +51,7 @@
 
 - **任务自动出现**：Docker 容器、你自己写的 systemd 服务和定时任务，一出现就显示，不用登记。每 3 秒更新。
 - **没事不吵**：正常的收成一排小图标；正在跑的、出问题的才展开讲。
+- **点一下小图标**：弹出它自己的小监控，有简介、CPU、内存、每个容器的状态，还能一键打开它的网页或后台。双击图标直接打开网页。
 - **真出事才提醒**：问题持续 15 秒以上，猫才跑到鼠标旁边，说清楚谁停了、停了多久。
 - **脚本也能让它开口**：报进度、报完成、说一句话，见 [任务看板](server/TASK-BOARD.md)。
 
@@ -58,6 +59,14 @@
 task-report photos running --name 整理照片 --progress 42
 task-report photos done --say "照片都整理好啦"
 ```
+
+新项目上线，登记一条，猫就认识它了。应用不用改：
+
+```sh
+task-report app photos --name 相册 --about "手机照片备份" --match immich --link "后台=https://admin.example.com"
+```
+
+用 `tailscale serve` 开的内网网页会自动认出来，不登记也能点。
 
 ## 顺手收拾菜单栏
 
@@ -90,6 +99,7 @@ open /Applications/布偶猫.app --args -demo fake
 | `names` | 容器名或服务名以 `prefix` 开头的合并成一行，显示成 `name` |
 | `paused` | 这些停着是正常的，不提醒 |
 | `icons` | 显示名对应的图标（SF Symbols 名字），不写会自动配 |
+| `about`、`links` | 点开小图标看到的简介和网址，盖过服务器上登记的 |
 
 ## 加功能
 

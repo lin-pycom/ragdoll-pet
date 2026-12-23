@@ -5,5 +5,7 @@
     { "prefix": "my-backup", "name": "备份" }
   ],
   "paused": ["备份"],
-  "icons": { "网站": "globe", "备份": "externaldrive.fill" }
+  "icons": { "网站": "globe", "备份": "externaldrive.fill" },
+  "about": { "网站": "个人主页" },
+  "links": { "网站": [{ "name": "后台", "url": "https://admin.example.com" }] }
 }

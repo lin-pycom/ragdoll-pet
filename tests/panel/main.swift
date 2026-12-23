@@ -19,7 +19,7 @@ import SwiftUI
     func applicationDidFinishLaunching(_ n: Notification) {
         UserDefaults.standard.set("fake", forKey: "demo"); spots(); stage = Stage(Bundle.main.resourceURL!.appending(path: "cat")); panel = PanelController(server: server, stage: stage); panel.pinned = true; panel.cursor = { NSPoint(x: 100, y: 100) }; panel.onSettings = { [weak self] in self?.saves += 1 }
         let sc = NSScreen.main!.visibleFrame
-        back = NSWindow(contentRect: .init(x: sc.midX - 230, y: sc.minY + 20, width: 460, height: min(720, sc.height - 40)), styleMask: .borderless, backing: .buffered, defer: false)
+        back = NSWindow(contentRect: .init(x: sc.midX - 360, y: sc.minY + 20, width: 720, height: min(720, sc.height - 40)), styleMask: .borderless, backing: .buffered, defer: false)
         back.isReleasedWhenClosed = false; back.contentView = NSHostingView(rootView: Backdrop())
         timer = Timer.scheduledTimer(withTimeInterval: 1 / 60, repeats: true) { [weak self] _ in MainActor.assumeIsolated { guard let self else { return }; let t = CACurrentMediaTime(); autoreleasepool { self.stage.rig.update(dt: Float(min(t - self.last, 0.05))); self.panel.drawCat() }; self.last = t } }
         Task { await run(); print(failed == 0 ? "全部通过" : "有 \(failed) 项失败"); fflush(stdout); exit(failed == 0 ? 0 : 1) }
@@ -33,7 +33,7 @@ import SwiftUI
     func shot(_ name: String) {
         typealias F = @convention(c) (CGRect, CFArray, UInt32) -> Unmanaged<CGImage>?      // 新 SDK 把它藏了，只用来截自己的窗口
         guard let p = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGWindowListCreateImageFromArray") else { check(false, "没有截图函数"); return }
-        var ids: [UnsafeRawPointer?] = [panel.window, back].map { UnsafeRawPointer(bitPattern: UInt($0.windowNumber)) }; let list = CFArrayCreate(nil, &ids, ids.count, nil)!
+        var ids: [UnsafeRawPointer?] = ([panel.card, panel.window, back].filter { $0.isVisible } as [NSWindow]).map { UnsafeRawPointer(bitPattern: UInt($0.windowNumber)) }; let list = CFArrayCreate(nil, &ids, ids.count, nil)!
         guard let im = unsafeBitCast(p, to: F.self)(.null, list, 0)?.takeRetainedValue() else { check(false, "截图 \(name)"); return }
         try! NSBitmapImageRep(cgImage: im).representation(using: .png, properties: [:])!.write(to: out.appending(path: name + ".png"))
     }
@@ -46,6 +46,25 @@ import SwiftUI
     func views(_ v: NSView) -> [NSView] { [v] + v.subviews.flatMap(views) }
     func mouse(_ t: NSEvent.EventType, _ x: CGFloat, _ at: TimeInterval) -> NSEvent { NSEvent.mouseEvent(with: t, location: .init(x: x, y: 300), modifierFlags: [], timestamp: at, windowNumber: panel.window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)! }
 
+    func click(_ x: CGFloat, _ y: CGFloat, _ w: NSWindow, count: Int = 1) async {
+        for t in [NSEvent.EventType.leftMouseDown, .leftMouseUp] { NSApp.postEvent(NSEvent.mouseEvent(with: t, location: .init(x: x, y: y), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: w.windowNumber, context: nil, eventNumber: 0, clickCount: count, pressure: 1)!, atStart: false) }; await wait(0.12) }
+    /// 点开小图标：弹出、换一个、收起、跳转
+    func cards(_ m: String) async {
+        UserDefaults.standard.set("fake", forKey: "demo"); server.stats = .sample("fake"); await wait(0.5); let p = panel.page, w = panel.window, was = w.frame; var y: CGFloat = 60
+        while p.open == nil, y < w.frame.height { await click(33, y, w); y += 13 }; y -= 13
+        check(p.open == "网站" && panel.card.isVisible, "真的点一下图标，弹出小监控：\(p.open ?? "没有")"); await wait(0.5); shot("\(m)-card"); check(w.frame == was, "面板自己不动")
+        check(!panel.card.frame.intersects(w.frame) && w.screen!.visibleFrame.contains(panel.card.frame), "小监控不挡面板、不出屏幕")
+        await click(72, y, w); check(p.open == "数据库", "点另一个就换过去"); await wait(0.4); shot("\(m)-card-nolink")
+        await click(72, y, w); check(p.open == nil && !panel.card.isVisible, "再点一次收起")
+        server.stats = .sample("fake-sweat"); await wait(0.4); p.pick("相册", .init(x: 20, y: 330, width: 300, height: 50)); await wait(0.5); shot("\(m)-card-bad"); w.cancelOperation(nil); check(p.open == nil && panel.isVisible, "按 Esc 先收小监控")
+        var s = many(12); s.jobs[0].more = Detail(about: "把手机里的照片按时间和地点分好", links: [Link(name: "相册", url: "https://example.com"), Link(name: "坏的", url: "file:///etc/hosts")], at: .now.addingTimeInterval(-130)); s.jobs.append(Job(name: "说明网页", up: 0, total: 0, sick: 0, paused: false, more: Detail(about: "只有一个网址", links: [Link(name: nil, url: "https://example.com")])))
+        server.stats = s; await wait(0.4); p.pick("整理照片", .init(x: 20, y: 330, width: 300, height: 50)); await wait(0.5); shot("\(m)-card-task"); p.pick("说明网页", .init(x: 20, y: 400, width: 30, height: 30)); await wait(0.4); shot("\(m)-card-web")
+        check(Link(name: nil, url: "file:///etc/hosts").web == nil && Link(name: nil, url: "javascript:alert(1)").web == nil, "只认 http 和 https")
+        p.settings = true; await wait(0.3); check(p.open == nil && !panel.card.isVisible, "进设置页时收起"); p.settings = false; await wait(0.3)
+        p.pick("整理照片", .zero); await wait(0.2); panel.hide(); check(!panel.card.isVisible, "面板关掉，小监控也关"); open(); server.stats = .sample("fake"); await wait(0.4)
+        await click(33, y, w); await wait(0.3); await click(128, 30, panel.card); check(!panel.isVisible, "点“打开”后面板收起"); open(); await wait(0.2)
+    }
+
     func run() async {
         for dark in [true, false] {
             UserDefaults.standard.set("fake", forKey: "demo"); let m = dark ? "dark" : "light"; NSApp.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
@@ -56,7 +75,7 @@ import SwiftUI
             server.stats = many(22); await wait(0.6); shot("\(m)-many"); let all = panel.window.frame; check(all.height < 760 && all.minY == old.minY, "22 个任务时高度 \(Int(all.height)) 有上限")
             server.stats = many(60); await wait(0.6); check(panel.window.frame == all, "60 个任务时不再变高")
             panel.page.settings = true; await wait(0.8); shot("\(m)-settings-tall"); panel.page.settings = false; await wait(0.5); check(panel.spin.window != nil, "从设置页回来猫还在")
-            panel.hide(); check(!panel.isVisible && !server.fast, "关掉后恢复慢速")
+            await cards(m); panel.hide(); check(!panel.isVisible && !server.fast, "关掉后恢复慢速")
         }
         // 转猫：匀速拖 → 惯性 → 停 → 回到 -35°
         UserDefaults.standard.set("fake", forKey: "demo"); open(); await wait(0.3); let s = panel.spin, y0 = s.yaw; var t = ProcessInfo.processInfo.systemUptime, x: CGFloat = 60
