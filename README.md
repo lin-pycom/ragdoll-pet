@@ -38,9 +38,9 @@
 
 带绒毛、骨骼、眨眼和 **10 个动作**的 GLB，Blender 和网页实测可用，Unity 装 glTFast 插件后可以导入。做游戏、视频、商业项目都可以，写明出处就行（CC BY 4.0）。
 
-<p align="center"><a href="../../releases/latest/download/ragdoll-cat.glb"><b>下载完整版</b></a>（74 MB） &nbsp;&nbsp; <a href="../../releases/latest/download/ragdoll-cat-light.glb"><b>不带毛的轻量版</b></a>（11 MB） &nbsp;&nbsp; <a href="https://lin-pycom.github.io/ragdoll-pet/#model">在网页上转着看</a> &nbsp;&nbsp; <a href="model/README.md">怎么用</a></p>
+<p align="center"><a href="../../releases/latest/download/ragdoll-cat-full.zip"><b>下载满毛版</b></a>（109 MB） &nbsp;&nbsp; <a href="../../releases/latest/download/ragdoll-cat.glb"><b>标准版</b></a>（74 MB） &nbsp;&nbsp; <a href="../../releases/latest/download/ragdoll-cat-light.glb"><b>不带毛的轻量版</b></a>（11 MB） &nbsp;&nbsp; <a href="https://lin-pycom.github.io/ragdoll-pet/#model">在网页上转着看</a> &nbsp;&nbsp; <a href="model/README.md">怎么用</a></p>
 
-> 和 Mac 版里的猫不完全一样：应用里近 50 万根毛，完整模型 17 万根，网页展示版 8 万根，轻量版没有毛。通用格式放不下那么多毛，想要最完整的那只，请[装 Mac 版](../../releases/latest)。
+> **满毛版**和 Mac 版里是同一只猫，近 50 万根毛一根不减，解压后 309 MB，适合渲染。标准版 17 万根，网页展示版 8 万根，轻量版没有毛。
 
 ## 服务器怎么样，看一眼就知道
 
@@ -119,7 +119,7 @@ A real-time 3D ragdoll cat that lives on your MacBook desktop and keeps an eye o
 
 Read-only: it uses your existing SSH login and only runs read commands, with nothing resident on the server. Requires an Apple silicon Mac with macOS 14 or later. The interface is in Chinese for now. [Try the cat in your browser](https://lin-pycom.github.io/ragdoll-pet/).
 
-**The cat model is free to use** under CC BY 4.0: a GLB with fur, a 31-bone skeleton, a blink morph and 10 animation clips. [Download](../../releases/latest/download/ragdoll-cat.glb) or read [the notes](model/README.md). Please credit "Ragdoll cat model by lin-pycom, https://github.com/lin-pycom/ragdoll-pet, CC BY 4.0".
+**The cat model is free to use** under CC BY 4.0: a GLB with fur, a 31-bone skeleton, a blink morph and 10 animation clips. Download [full fur](../../releases/latest/download/ragdoll-cat-full.zip) (499k hairs) or [standard](../../releases/latest/download/ragdoll-cat.glb) (170k), or read [the notes](model/README.md). Please credit "Ragdoll cat model by lin-pycom, https://github.com/lin-pycom/ragdoll-pet, CC BY 4.0".
 
 ## 许可
 

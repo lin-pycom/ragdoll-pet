@@ -7,6 +7,7 @@
 ## 下载
 | 文件 | 适合 | 内容 |
 |---|---|---|
+| [ragdoll-cat-full.zip](https://github.com/lin-pycom/ragdoll-pet/releases/latest/download/ragdoll-cat-full.zip)（109 MB，解压后 309 MB） | 渲染、近景 | **和 Mac 版同一只**：绒毛 49.9 万根（449 万三角），一根不减 |
 | [ragdoll-cat.glb](https://github.com/lin-pycom/ragdoll-pet/releases/latest/download/ragdoll-cat.glb)（74 MB） | 渲染、电脑游戏 | 皮肤 21 万三角，绒毛 17 万根（85 万三角） |
 | [ragdoll-cat-light.glb](https://github.com/lin-pycom/ragdoll-pet/releases/latest/download/ragdoll-cat-light.glb)（11 MB） | 自己做毛发，或只要外形 | 只有皮肤、眼睛、胡须，没有绒毛 |
 | [cat.glb](../docs/model/cat.glb)（9 MB） | 网页 | 绒毛 8 万根，meshopt 压缩，要支持 `EXT_meshopt_compression` 的加载器 |
@@ -27,7 +28,8 @@
 - **Unity**：先装官方的 glTFast 插件再导入。我们还没实测过，遇到问题欢迎提 issue。
 
 ## 知道的不足
-- 和应用里的猫相比，绒毛少一些、粗一些，因为通用格式里每根毛都是真的三角形。
+- 标准版和网页版的绒毛比应用里少一些、粗一些，因为每根毛都是真的三角形，太多了游戏和网页带不动。满毛版的毛和应用里一样多，导入 Blender 约 20 秒。
+- 毛的光泽由你用的软件决定，应用里有专门写的毛发光照，所以同一只猫在别处看会有点不同。
 - 坐、趴、睡时，贴地的毛会略微穿到地面以下，应用里是用着色器压平的。
 - 舔爪时没有舌头。
 
